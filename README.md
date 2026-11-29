@@ -9,4 +9,5 @@ One small JavaScript/Node.js drill every day — a real problem, a clean solutio
 
 | Date | Drill | Topic |
 |------|-------|-------|
+| 2026-11-28 | [Rate Limiter](drills/2026-11-28-rate-limiter) | Queues / sliding window |
 | 2026-11-28 | [Two Sum](drills/2026-11-28-two-sum) | Hash maps |
