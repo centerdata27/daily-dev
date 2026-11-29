@@ -1,8 +1,6 @@
 # daily-dev
 
-One small JavaScript/Node.js drill every day, plus a showcase of projects I've built with AI.
-
-Every day: one drill — a real problem, a clean solution, tests, and a short note on why it matters.
+One small JavaScript/Node.js drill every day — a real problem, a clean solution, tests, and a short note on why it matters.
 
 - **Stack:** modern JavaScript (ES modules), Node.js built-in test runner — no dependencies
 - **Run all tests:** `npm test`
@@ -14,17 +12,17 @@ Every day: one drill — a real problem, a clean solution, tests, and a short no
 | 2026-11-28 | [Rate Limiter](drills/2026-11-28-rate-limiter) | Queues / sliding window |
 | 2026-11-28 | [Two Sum](drills/2026-11-28-two-sum) | Hash maps |
 
-## Projects
+## More of my projects
 
-Apps and pages I designed and directed, built with Claude.
+Apps I designed and directed, built with Claude, each in its own repo:
 
 | Project | What it is |
 |---------|-----------|
-| [AIK Live Demo](projects/aik-live-demo) | Customer phone + owner dashboard showing an AI agent handling a local business's messages |
-| [AIK Client Intake](projects/aik-client-intake) | Bilingual (EN/ES) intake form for new AI-agent clients |
-| [AIK Website](projects/aik-website) | Marketing site for my AI-agent service for Brooklyn small businesses |
-| [AllergyGuard Preview](projects/allergyguard-preview) | Browser preview of an Apple Watch early-warning app, with a vitals simulator |
-| [Atlas HQ](projects/atlas-hq) | Home screen for my personal AI agents |
-| [Note AI](projects/note-ai) | PIN/pattern-locked notes and chalkboard with an AI assistant |
-| [Personal Site](projects/personal-site) | My personal site, living-forest design |
-| [Agent Team](projects/agent-team) | How I run my day with a team of scheduled AI agents |
+| [aik-live-demo](https://github.com/centerdata27/aik-live-demo) | Customer phone + owner dashboard showing an AI agent handling a local business's messages |
+| [aik-client-intake](https://github.com/centerdata27/aik-client-intake) | Bilingual (EN/ES) intake form for new AI-agent clients |
+| [aik-website](https://github.com/centerdata27/aik-website) | Marketing site for my AI-agent service for Brooklyn small businesses |
+| [allergyguard-preview](https://github.com/centerdata27/allergyguard-preview) | Browser preview of an Apple Watch early-warning app, with a vitals simulator |
+| [atlas-hq](https://github.com/centerdata27/atlas-hq) | Home screen for my personal AI agents |
+| [note-ai](https://github.com/centerdata27/note-ai) | PIN/pattern-locked notes and chalkboard with an AI assistant |
+| [personal-site](https://github.com/centerdata27/personal-site) | My personal site, living-forest design |
+| [ai-agent-team](https://github.com/centerdata27/ai-agent-team) | How I run my day with a team of scheduled AI agents |
