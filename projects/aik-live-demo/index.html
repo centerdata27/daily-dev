@@ -1,0 +1,857 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>AIK Live Demo</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&family=Figtree:wght@400;500;600;700&display=swap">
+<style>
+/* Layout: sticky top bar; shop setup strip; feature tabs; each tab = a realistic customer phone (left, always light like a real app) + the owner's AIK dashboard (right). */
+:root{
+  --bg:#FBF8F2; --bg2:#F2EEFF; --card:#FFFFFF; --ink:#14102B; --mut:#5B5670; --line:#E4DFF0;
+  --violet:#6B4EF0; --violet-soft:#EDE8FF; --coral:#E8553A; --coral-soft:#FFE3DB; --lime:#C6F432; --teal:#1FA8A0; --teal-soft:#D9F5F3;
+  --band:#14102B; --band2:#241C4A; --band-ink:#FBF8F2; --band-mut:#CFC6FF; --amber-bg:#FFF1D6; --amber:#8A5A00; --new-bg:#EAFBC0; --new-ink:#2F3D00;
+  --display:'Bricolage Grotesque','Trebuchet MS',Arial,sans-serif;
+  --body:'Figtree','Segoe UI',Arial,sans-serif;
+  --ios:-apple-system,BlinkMacSystemFont,'SF Pro Text','Helvetica Neue',Arial,sans-serif;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#110D24; --bg2:#17123A; --card:#1B1636; --ink:#F4F1FF; --mut:#B6AFD3; --line:#332B5C;
+  --violet:#9D86FF; --violet-soft:#2A2156; --coral:#FF8A6E; --coral-soft:#3A1F1F; --teal:#38D1C9; --teal-soft:#12343A;
+  --band:#0A0718; --band2:#1B1636; --amber-bg:#3A2E12; --amber:#F2C14E; --new-bg:#2B3A0B; --new-ink:#DDF7A0; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#110D24; --bg2:#17123A; --card:#1B1636; --ink:#F4F1FF; --mut:#B6AFD3; --line:#332B5C;
+  --violet:#9D86FF; --violet-soft:#2A2156; --coral:#FF8A6E; --coral-soft:#3A1F1F; --teal:#38D1C9; --teal-soft:#12343A;
+  --band:#0A0718; --band2:#1B1636; --amber-bg:#3A2E12; --amber:#F2C14E; --new-bg:#2B3A0B; --new-ink:#DDF7A0; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 var(--body)}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--band)}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+h1,h2,h3{font-family:var(--display);margin:0;text-wrap:balance}
+button{font:inherit;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible,summary:focus-visible{outline:3px solid var(--violet);outline-offset:2px}
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:9;background:var(--band);color:var(--band-ink)}
+.top .wrap{display:flex;align-items:center;gap:10px;min-height:60px;flex-wrap:wrap;padding-block:8px}
+.logo{font:800 26px/1 var(--display);letter-spacing:-1px}.logo span{color:var(--lime)}
+.demo-tag{font:700 12px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--band-mut)}
+.spacer{flex:1}
+.pill{display:inline-flex;align-items:center;gap:6px;font:600 13px var(--body);border-radius:999px;padding:5px 11px;border:1px solid #4A3F7A;color:var(--band-mut)}
+.pill i{width:8px;height:8px;border-radius:50%;background:#6A5CA8}
+.pill.live i{background:var(--lime);box-shadow:0 0 0 3px #C6F43233}
+.pill.off i{background:#FF8A6E}
+.seg{display:flex;border:1px solid #4A3F7A;border-radius:999px;overflow:hidden}
+.seg button{background:transparent;color:var(--band-ink);border:0;font:600 13px var(--body);padding:6px 11px}
+.seg button[aria-pressed="true"]{background:var(--lime);color:#14102B}
+.ghostbtn{background:transparent;border:1px solid #4A3F7A;color:var(--band-ink);border-radius:999px;padding:6px 12px;font-size:13px;font-weight:600}
+.ghostbtn[aria-pressed="false"]{opacity:.6}
+.setup{background:var(--bg2);border-bottom:1px solid var(--line)}
+.setup details{padding-block:14px}
+.setup summary{list-style:none;display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer}
+.setup summary::-webkit-details-marker{display:none}
+.setup summary h2{font-size:20px}
+.setup summary .hint{color:var(--mut);font-size:14px}
+.setup summary .chev{margin-left:auto;font:700 13px var(--body);color:var(--violet)}
+.sgrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:14px}
+.sgrid .wide{grid-column:span 2}
+@media (max-width:900px){.sgrid{grid-template-columns:1fr 1fr}}
+@media (max-width:520px){.sgrid{grid-template-columns:1fr}.sgrid .wide{grid-column:auto}}
+label.f,div.f{display:grid;gap:5px;font-weight:600;font-size:14px;min-width:0}
+.f small{font-weight:400;color:var(--mut)}
+input[type=text],input[type=time],select,textarea{font:15px var(--body);color:var(--ink);background:var(--card);border:1.5px solid var(--line);border-radius:10px;padding:8px 10px;width:100%}
+textarea{min-height:96px;resize:vertical;line-height:1.45}
+.days{display:flex;flex-wrap:wrap;gap:5px}
+.days button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:8px;padding:4px 8px;font-size:13px;font-weight:600}
+.days button[aria-pressed="true"]{background:var(--violet);border-color:var(--violet);color:#fff}
+.hrs{display:flex;gap:6px;align-items:center}
+.tabs{display:flex;gap:6px;overflow-x:auto;padding-block:18px 4px;scrollbar-width:thin}
+.tabs button{flex:none;display:grid;gap:2px;text-align:left;border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:14px;padding:9px 14px}
+.tabs button b{font:700 15px var(--display)}
+.tabs button span{font-size:11.5px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--mut)}
+.tabs button[aria-selected="true"]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.tabs button[aria-selected="true"] span{color:var(--lime)}
+.lede{color:var(--mut);margin:8px 0 18px;max-width:70ch;font-size:15px}
+.stage{display:grid;grid-template-columns:minmax(0,370px) minmax(0,1fr);gap:28px;align-items:start;padding-bottom:48px}
+@media (max-width:880px){.stage{grid-template-columns:1fr}}
+.col{display:grid;gap:14px;min-width:0;justify-items:stretch}
+.coltitle{font:700 12px var(--body);letter-spacing:.14em;text-transform:uppercase;color:var(--mut)}
+.actions{display:grid;gap:10px}
+.bigbtn{border:0;border-radius:999px;background:var(--coral);color:#14102B;font:700 15px var(--body);padding:12px 18px;display:inline-flex;gap:8px;align-items:center;justify-content:center}
+.bigbtn.violet{background:var(--violet);color:#fff}
+.bigbtn.green{background:#34C759;color:#fff}
+.bigbtn:disabled{opacity:.5;cursor:default}
+.trylbl{font-size:13px;color:var(--mut);font-weight:600}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font-size:13px;padding:5px 11px}
+.chips button:disabled{opacity:.5}
+.saybox{display:flex;gap:6px}
+.saybox input{flex:1;min-width:0;border-radius:999px;padding:9px 14px}
+.saybox button{border:0;border-radius:999px;background:var(--violet);color:#fff;font-weight:700;padding:0 16px}
+.saybox button:disabled{opacity:.5}
+.err{color:var(--coral);font-size:13px;font-weight:600}
+.smallbtn{border:1.5px solid var(--line);background:var(--card);color:var(--ink);border-radius:999px;font-size:13px;font-weight:600;padding:6px 12px}
+.smallbtn.pri{background:var(--violet);border-color:var(--violet);color:#fff}
+.smallbtn:disabled{opacity:.5;cursor:default}
+/* realistic phone: fixed light look, like a real app */
+.iphone{justify-self:center;width:min(100%,360px);background:#0B0B0F;border-radius:54px;padding:11px;box-shadow:0 0 0 2px #2A2A30,0 30px 60px -24px rgba(20,16,43,.55);position:relative}
+.iscreen{position:relative;background:#fff;color:#000;border-radius:44px;overflow:hidden;height:660px;display:flex;flex-direction:column;font-family:var(--ios);-webkit-font-smoothing:antialiased}
+.island{position:absolute;top:11px;left:50%;transform:translateX(-50%);width:108px;height:31px;background:#000;border-radius:20px;z-index:20}
+.status{flex:none;height:52px;display:flex;justify-content:space-between;align-items:center;padding:16px 28px 0 34px;font:600 15.5px var(--ios);letter-spacing:-.2px;position:relative;z-index:6}
+.status .icons{display:flex;gap:5px;align-items:center}
+.status.dark{color:#fff}
+.homebar{position:absolute;bottom:8px;left:50%;transform:translateX(-50%);width:128px;height:5px;border-radius:3px;background:#000;z-index:20}
+.homebar.light{background:#fff}
+.apphead{flex:none;display:grid;grid-template-columns:44px 1fr 44px;align-items:center;padding:2px 8px 8px;position:relative;z-index:5}
+.apphead .back{color:#007AFF;display:flex;align-items:center}
+.apphead .mid{display:grid;justify-items:center;gap:3px;min-width:0}
+.apphead .ava{width:46px;height:46px;border-radius:50%;display:grid;place-items:center;color:#fff;font:600 18px var(--ios);background:linear-gradient(180deg,#A5ABB8,#858A96)}
+.apphead .nm{font-size:12px;display:flex;align-items:center;gap:2px}
+.apphead .nm span{opacity:.45}
+.apphead .act{display:flex;justify-content:flex-end;color:#007AFF}
+.ch-sms .apphead{background:rgba(246,246,246,.94);border-bottom:.5px solid #D1D1D6}
+.ch-wa .apphead{grid-template-columns:auto 1fr auto;gap:8px;background:#F6F5F3;border-bottom:.5px solid #D9D9D9;padding:4px 12px 8px}
+.ch-wa .apphead .mid,.ch-ig .apphead .mid{justify-items:start;grid-template-columns:38px 1fr;align-items:center;column-gap:9px;row-gap:0}
+.ch-wa .apphead .ava{width:38px;height:38px;font-size:15px;background:#25D366;grid-row:span 2}
+.ch-wa .apphead .nm{font:600 16px var(--ios)}
+.ch-wa .apphead .sub{font-size:12px;color:#667781}
+.ch-ig .apphead{grid-template-columns:auto 1fr auto;gap:8px;background:#fff;border-bottom:.5px solid #DBDBDB;padding:4px 12px 8px}
+.ch-ig .apphead .back,.ch-ig .apphead .act{color:#000}
+.ch-ig .apphead .ava{width:38px;height:38px;font-size:14px;background:#262626;box-shadow:0 0 0 2px #fff,0 0 0 4px #E1306C;grid-row:span 2}
+.ch-ig .apphead .nm{font:600 15px var(--ios)}
+.ch-ig .apphead .sub{font-size:12px;color:#737373}
+.ithread{flex:1;overflow-y:auto;padding:10px 12px 12px;display:flex;flex-direction:column;gap:2px;scrollbar-width:none}
+.ithread::-webkit-scrollbar{display:none}
+.ch-wa .ithread{background:#EFEAE2 radial-gradient(#00000009 1px,transparent 1.4px) 0 0/18px 18px;gap:4px}
+.stamp{align-self:center;text-align:center;font-size:11.5px;color:#8E8E93;margin:10px 0 6px;line-height:1.35}
+.stamp b{font-weight:600}
+.ch-wa .stamp{background:#fff;color:#54656F;border-radius:8px;padding:4px 10px;box-shadow:0 1px .5px #0000001a;font-size:12px}
+.b{max-width:76%;padding:7px 12px 8px;border-radius:19px;font-size:16px;line-height:1.3;letter-spacing:-.2px;white-space:pre-wrap;overflow-wrap:anywhere;margin-top:6px}
+.b.same{margin-top:2px}
+.b.them{align-self:flex-start;background:#E9E9EB;color:#000}
+.b.me{align-self:flex-end;background:#34C759;color:#fff}
+.b .tm{display:none}
+.ch-wa .b{border-radius:9px;font-size:15px;box-shadow:0 1px .5px #0000001f;padding:6px 9px;max-width:82%}
+.ch-wa .b.them{background:#fff}
+.ch-wa .b.me{background:#D9FDD3;color:#111B21}
+.ch-wa .b .tm{float:right;font-size:11px;color:#667781;margin:6px 0 -4px 10px;display:inline-flex;gap:3px;align-items:center}
+.ch-wa .b .tm svg{color:#53BDEB}
+.ch-ig .b{border-radius:22px;font-size:15px}
+.ch-ig .b.them{background:#EFEFEF}
+.ch-ig .b.me{background:linear-gradient(135deg,#6E3BFF 0%,#3797F0 100%)}
+.dlv{align-self:flex-end;font-size:11px;color:#8E8E93;margin:2px 4px 0}
+.ch-wa .dlv,.ch-ig .dlv{display:none}
+.note-sys{align-self:center;font-size:11.5px;color:#8E8E93;margin:8px 0 2px;text-align:center}
+.typing-b{align-self:flex-start;background:#E9E9EB;border-radius:19px;padding:11px 14px;display:flex;gap:4px;margin-top:6px}
+.ch-wa .typing-b{background:#fff;border-radius:9px}
+.ch-ig .typing-b{background:#EFEFEF}
+.typing-b i{width:8px;height:8px;border-radius:50%;background:#8E8E93;opacity:.4}
+@media (prefers-reduced-motion:no-preference){.typing-b i{animation:dot 1.2s infinite}.typing-b i:nth-child(2){animation-delay:.2s}.typing-b i:nth-child(3){animation-delay:.4s}}
+@keyframes dot{30%{opacity:1;transform:translateY(-2px)}}
+.emptyhint{margin:auto;text-align:center;color:#8E8E93;font-size:14px;max-width:24ch;line-height:1.4}
+.icomp{flex:none;display:flex;align-items:center;gap:8px;padding:7px 10px 28px;background:#fff}
+.ch-sms .icomp{background:rgba(246,246,246,.94)}
+.ch-wa .icomp{background:#F6F5F3}
+.icomp .plus{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;background:#E9E9EB;color:#8E8E93;border:0;flex:none}
+.ch-wa .icomp .plus{background:transparent;color:#007AFF}
+.ch-ig .icomp .plus{background:#3797F0;color:#fff}
+.icomp .field{flex:1;min-width:0;display:flex;align-items:center;border:1px solid #C7C7CC;border-radius:20px;background:#fff;padding:3px 3px 3px 12px}
+.ch-wa .icomp .field{border-color:#E0E0E0}
+.ch-ig .icomp .field{border-color:#DBDBDB;border-radius:22px}
+.icomp input{flex:1;min-width:0;border:0;outline:0;background:transparent;font:16px var(--ios);color:#000;padding:5px 0}
+.icomp input::placeholder{color:#AEAEB2}
+.icomp input:focus-visible{outline:none}
+.icomp .field:focus-within{border-color:#8E8E93}
+.icomp .go{width:30px;height:30px;border-radius:50%;border:0;display:grid;place-items:center;background:#34C759;color:#fff;flex:none}
+.ch-wa .icomp .go{background:#00A884}
+.ch-ig .icomp .go{background:#3797F0}
+.icomp .go:disabled{background:#C7C7CC}
+.banner{position:absolute;top:56px;left:9px;right:9px;z-index:15;background:rgba(245,245,247,.92);backdrop-filter:blur(24px) saturate(1.6);-webkit-backdrop-filter:blur(24px) saturate(1.6);border-radius:22px;padding:11px 13px;display:grid;grid-template-columns:38px 1fr;gap:10px;align-items:center;box-shadow:0 10px 30px -10px #0006;color:#000}
+.banner .appic{width:38px;height:38px;border-radius:9px;display:grid;place-items:center;color:#fff;background:linear-gradient(180deg,#65E072,#2DBE4A)}
+.banner .appic.wa{background:#25D366}.banner .appic.ig{background:linear-gradient(45deg,#F58529,#DD2A7B,#8134AF)}.banner .appic.aik{background:#14102B;color:#C6F432;font:800 12px var(--display)}
+.banner .bt{display:flex;justify-content:space-between;gap:8px;font:600 14.5px var(--ios)}
+.banner .bt small{font-weight:400;color:#6E6E73;font-size:12.5px;white-space:nowrap}
+.banner .bb{font-size:14px;line-height:1.3;color:#1C1C1E;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;white-space:pre-line}
+@media (prefers-reduced-motion:no-preference){.iscreen>.banner{animation:drop .45s cubic-bezier(.2,.9,.3,1.15)}}
+@keyframes drop{from{transform:translateY(-120%);opacity:0}}
+.callscr{flex:1;display:flex;flex-direction:column;color:#fff;background:radial-gradient(120% 80% at 50% 0%,#5B5466 0%,#2A2730 55%,#141217 100%);min-height:0}
+.callscr .who{text-align:center;margin-top:36px;display:grid;gap:4px;justify-items:center;padding:0 20px}
+.callscr .who small{font-size:16px;color:#ffffffb3;font-variant-numeric:tabular-nums}
+.callscr .who b{font:400 30px var(--ios);letter-spacing:-.5px}
+.callscr .who .ava{width:86px;height:86px;border-radius:50%;display:grid;place-items:center;font:500 32px var(--ios);background:linear-gradient(180deg,#A5ABB8,#6C7180);margin-bottom:8px}
+.callscr .caps{flex:1;overflow-y:auto;margin:14px 16px 10px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.callscr .cap{font-size:14.5px;line-height:1.35;padding:8px 11px;border-radius:14px;background:#ffffff1a;max-width:90%;align-self:flex-start}
+.callscr .cap.me{align-self:flex-end;background:#ffffff33}
+.callscr .cap small{display:block;font-size:10.5px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;opacity:.65;margin-bottom:1px}
+.callgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;padding:0 30px;justify-items:center}
+.cbtn{display:grid;gap:5px;justify-items:center;font-size:12px;color:#fff}
+.cbtn span{width:62px;height:62px;border-radius:50%;background:#ffffff26;display:grid;place-items:center}
+.cbtn.on span{background:#fff;color:#000}
+.endcall{width:68px;height:68px;border-radius:50%;background:#FF3B30;border:0;color:#fff;display:grid;place-items:center;margin:20px auto 38px;flex:none}
+.endcall:disabled{opacity:.75;cursor:default}
+.wave{display:flex;gap:3px;height:18px;align-items:center;justify-content:center;margin-top:6px}
+.wave i{width:3px;height:4px;border-radius:2px;background:#fff;opacity:.7}
+.speaking .wave i{animation:wv .9s ease-in-out infinite}
+.wave i:nth-child(2){animation-delay:.1s}.wave i:nth-child(3){animation-delay:.2s}.wave i:nth-child(4){animation-delay:.3s}.wave i:nth-child(5){animation-delay:.4s}
+@keyframes wv{50%{height:16px}}
+@media (prefers-reduced-motion:reduce){.speaking .wave i{animation:none;height:10px}}
+.lock{flex:1;display:flex;flex-direction:column;align-items:center;color:#fff;background:linear-gradient(160deg,#3B2A8F 0%,#6B4EF0 45%,#E8553A 100%);min-height:0}
+.lock .date{font:500 18px var(--ios);opacity:.9;margin-top:6px}
+.lock .clock{font:600 80px/1 var(--ios);letter-spacing:-2px;margin-top:2px}
+.lock .stack{width:100%;padding:22px 9px 0;display:grid;gap:8px;overflow-y:auto;scrollbar-width:none}
+.lock .banner{position:relative;top:auto;left:auto;right:auto}
+@media (prefers-reduced-motion:no-preference){.lock .banner.newest{animation:drop .45s cubic-bezier(.2,.9,.3,1.15)}}
+.lock .banner .bb{-webkit-line-clamp:7}
+.lock .lockhint{margin-top:auto;margin-bottom:46px;font-size:13.5px;opacity:.85;text-align:center;padding:0 30px}
+/* owner dashboard */
+.dash{background:var(--card);border:1px solid var(--line);border-radius:22px;overflow:hidden;position:relative}
+.dhead{display:flex;align-items:center;gap:10px;padding:14px 16px;background:var(--band);color:var(--band-ink)}
+.dhead .lg{font:800 18px/1 var(--display);letter-spacing:-.5px}.dhead .lg span{color:var(--lime)}
+.dhead b{font:700 15px var(--display)}
+.dhead small{margin-left:auto;color:var(--band-mut);font-size:12.5px;display:flex;align-items:center;gap:6px}
+.dhead small i{width:7px;height:7px;border-radius:50%;background:var(--lime)}
+.dbody{padding:16px;display:grid;gap:16px}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+@media (max-width:620px){.tiles{grid-template-columns:1fr 1fr}}
+.tile{background:var(--bg);border-radius:14px;padding:11px 12px;min-width:0}
+.tile b{display:block;font:800 28px/1.1 var(--display);font-variant-numeric:tabular-nums}
+.tile span{font-size:12.5px;color:var(--mut)}
+.tile.v b{color:var(--violet)}.tile.c b{color:var(--coral)}.tile.t b{color:var(--teal)}.tile.a b{color:var(--amber)}
+.sect h4{margin:0 0 8px;font:700 12px var(--body);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);display:flex;justify-content:space-between;gap:8px}
+.sect h4 .r{text-transform:none;letter-spacing:0;font-weight:500}
+.alert{display:flex;gap:10px;align-items:flex-start;background:var(--amber-bg);color:var(--amber);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600}
+.cal{overflow-x:auto}
+.calgrid{display:grid;grid-template-columns:repeat(7,minmax(92px,1fr));gap:6px;min-width:660px}
+.day{min-width:0;background:var(--bg);border-radius:12px;padding:8px;min-height:120px;display:grid;align-content:start;gap:5px}
+.day.closed{opacity:.55}
+.day.today h4{color:var(--violet)}
+.day h4{display:block;margin:0 0 2px;font:700 13px var(--body);text-transform:none;letter-spacing:0;color:var(--ink)}
+.day h4 small{display:block;font-weight:500;color:var(--mut);font-size:11.5px}
+.appt{min-width:0;overflow-wrap:anywhere;border-radius:9px;padding:5px 7px;font-size:12px;line-height:1.3;background:var(--violet-soft);color:var(--ink);border-left:3px solid var(--violet)}
+.appt b{display:block;font-variant-numeric:tabular-nums}
+.appt.new{background:var(--new-bg);border-left-color:#7BA300;color:var(--new-ink)}
+.appt.ex{opacity:.72}
+.appt.done{text-decoration:line-through;opacity:.55}
+.extag{font:700 10px var(--body);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);border:1px solid var(--line);border-radius:999px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.appt .extag{display:block;width:fit-content;margin:3px 0 0;white-space:nowrap;letter-spacing:.04em;font-size:9.5px}
+.closedtxt{font-size:12px;color:var(--mut)}
+.feed{display:grid;max-height:260px;overflow-y:auto}
+.fi{display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:start;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.fi:last-child{border-bottom:0}
+.fi .ic{width:28px;height:28px;border-radius:8px;display:grid;place-items:center}
+.fi .ic.book{background:var(--new-bg);color:var(--new-ink)}.fi .ic.miss{background:var(--coral-soft);color:var(--coral)}.fi .ic.hand{background:var(--amber-bg);color:var(--amber)}.fi .ic.info{background:var(--violet-soft);color:var(--violet)}
+.fi time{font-size:12px;color:var(--mut);white-space:nowrap}
+.muted{color:var(--mut);font-size:14px}
+.toast{position:absolute;top:8px;right:10px;left:auto;max-width:min(78%,460px);z-index:4;background:var(--ink);color:var(--bg);border-radius:14px;padding:10px 14px;font-size:14px;font-weight:600;display:flex;gap:10px;align-items:center;box-shadow:0 12px 30px -12px #0008}
+.toast i{width:8px;height:8px;border-radius:50%;background:var(--lime);flex:none}
+@media (prefers-reduced-motion:no-preference){.toast{animation:drop .4s ease-out}}
+.list{display:grid;gap:8px}
+.item{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:10px 12px;border-radius:14px;background:var(--bg);min-width:0}
+@media (max-width:520px){.item{grid-template-columns:1fr}}
+.item b{display:block;font-weight:700}
+.item .sub{font-size:13px;color:var(--mut)}
+.rowbtns{display:flex;flex-wrap:wrap;gap:6px;justify-content:flex-end}
+.status-chip{font:700 11px var(--body);letter-spacing:.08em;text-transform:uppercase;border-radius:999px;padding:2px 8px;margin-left:6px;vertical-align:1px;white-space:nowrap}
+.st-open{background:var(--coral-soft);color:var(--coral)}.st-sent{background:var(--teal-soft);color:var(--teal)}.st-paid{background:var(--new-bg);color:var(--new-ink)}
+.report{white-space:pre-wrap;background:var(--bg);border-radius:14px;padding:14px;font-size:14.5px}
+.foot{color:var(--mut);font-size:13px;padding-block:0 32px}
+</style>
+
+<div class="top"><div class="wrap">
+  <span class="logo">AI<span>K</span></span><span class="demo-tag" data-t="liveDemo">Live demo</span>
+  <span class="spacer"></span>
+  <span class="pill" id="aiPill"><i></i><span id="aiTxt">Connecting AI…</span></span>
+  <button type="button" class="ghostbtn" id="sndBtn" aria-pressed="true">Sound on</button>
+  <div class="seg" role="group" aria-label="Language"><button type="button" id="lnEn" aria-pressed="true">EN</button><button type="button" id="lnEs" aria-pressed="false">ES</button></div>
+  <button type="button" class="ghostbtn" id="resetBtn" data-t="reset">Reset demo</button>
+</div></div>
+
+<div class="setup"><div class="wrap">
+  <details id="setupBox">
+    <summary><h2 id="shopTitle">Fade Factory</h2><span class="hint" data-t="setupHint">Set this up with your prospect's real shop info before you show them.</span><span class="chev" data-t="edit">Edit shop</span></summary>
+    <div class="sgrid">
+      <label class="f"><span data-t="preset">Business type</span>
+        <select id="preset"><option value="barber" data-t="pBarber">Barbershop / salon</option><option value="auto" data-t="pAuto">Auto repair</option><option value="contractor" data-t="pContr">Contractor</option><option value="cleaning" data-t="pClean">Cleaning service</option></select></label>
+      <label class="f"><span data-t="shopName">Business name</span><input type="text" id="sName"></label>
+      <label class="f"><span data-t="hood">Neighborhood</span><input type="text" id="sHood"></label>
+      <div class="f"><span data-t="hours">Hours</span>
+        <div class="hrs"><input type="time" id="sOpen" aria-label="Opens"><span>–</span><input type="time" id="sClose" aria-label="Closes"></div>
+        <div class="days" id="sDays"></div></div>
+      <label class="f wide"><span data-t="services">Services</span><small data-t="servicesHint">One per line: name — price — minutes</small><textarea id="sServices"></textarea></label>
+      <label class="f wide"><span data-t="rules">Owner's rules</span><small data-t="rulesHint">What the assistant must always or never do</small><textarea id="sRules"></textarea></label>
+    </div>
+  </details>
+</div></div>
+
+<main class="wrap">
+  <div class="tabs" role="tablist" id="tabs"></div>
+  <p class="lede" id="lede"></p>
+  <div id="view"></div>
+</main>
+<div class="wrap foot" data-t="foot">Demo only: no real texts or calls are sent. Appointments, quotes and invoices marked "Example" are sample data.</div>
+
+<script>
+const T = {
+ en:{liveDemo:"Live demo",reset:"Reset demo",setupHint:"Set this up with your prospect's real shop info before you show them.",edit:"Edit shop",preset:"Business type",pBarber:"Barbershop / salon",pAuto:"Auto repair",pContr:"Contractor",pClean:"Cleaning service",shopName:"Business name",hood:"Neighborhood",hours:"Hours",services:"Services",servicesHint:"One per line: name — price — minutes",rules:"Owner's rules",rulesHint:"What the assistant must always or never do",foot:"Demo only: no real texts or calls are sent. Appointments, quotes and invoices marked \"Example\" are sample data.",
+  aiLive:"Live AI",aiOff:"Offline demo mode",aiWait:"Connecting AI…",sndOn:"Sound on",sndOff:"Sound off",
+  tab1:"Text-back & booking",tab2:"Voice receptionist",tab3:"Google reviews",tab4:"Quotes & payments",tab5:"Weekly report",
+  pk1:"All packages",pk2:"Front Desk +",pk3:"Back Office",
+  lede1:"This is the customer's phone. Press the button: they call the shop, nobody picks up, and a text from the shop lands seconds later. Then hand the phone to your prospect and let them try to book.",
+  lede2:"The customer calls and AIK picks up. Type or tap what the caller says; AIK answers out loud, in English or Spanish, and books straight into the calendar.",
+  lede3:"Mark an appointment as finished. The customer's phone lights up with a review request from the shop, in their language.",
+  lede4:"Open quotes and unpaid invoices. AIK writes and sends each follow-up, so the owner never has to chase anyone.",
+  lede5:"Every Monday the owner gets one text with the week's numbers. These come from what you just did in this demo.",
+  custPhone:"Customer's phone",ownerPhone:"Owner's phone",ownerView:"Owner's AIK dashboard",
+  callShop:"Call the shop (nobody answers)",callAgain:"Call again",
+  tryLbl:"Hand them the phone, or tap a line to send it as the customer:",
+  calling:"calling…",noAnswer:"No answer",callEnded:"Call ended",
+  textMsg:"Text Message",today:"Today",delivered:"Delivered",now:"now",
+  emptyThread:"No messages yet. Press the button below to start.",
+  bizAcct:"Business account",active:"Active now",
+  msgPh:"Text Message",waPh:"Message",igPh:"Message…",
+  dToday:"Today",dMissed:"Missed calls caught",dBooked:"Booked by AIK",dRev:"Booked revenue",dNeeds:"Needs you",
+  calendar:"Calendar",next7:"Next 7 days",closed:"Closed",activity:"Activity",noNotes:"Nothing yet. Everything AIK does shows up here.",
+  handAlert:"A customer needs you. AIK told them you'll text back.",
+  startCall:"Call the shop",sayPh:"What the caller says…",send:"Send",speak:"Type what the caller says. AIK answers out loud.",
+  mute:"mute",keypad:"keypad",speaker:"speaker",
+  apptList:"Appointments",markDone:"Mark finished",reviewSent:"Review request sent",noAppts:"No appointments yet.",reviewsSent:"Review requests sent",
+  quotes:"Open quotes",invoices:"Unpaid invoices",followUp:"Send follow-up",sentNow:"Followed up",openQ:"Open",paidQ:"Paid",dueQ:"Unpaid",daysAgo:"days ago",sentAgo:"Sent",dueAgo:"Due",markPaid:"Mark paid",
+  writeReport:"Send this week's report",reportPh:"Press the button to send the report to the owner's phone.",
+  lockHint:"Texts from the shop show up here.",
+  example:"Example",you:"Caller",
+  errRate:"Too many AI requests at once. Wait a minute and try again.",errGen:"The AI didn't answer. Try sending again.",
+  offNote:"Live AI isn't available in this view, so the demo uses its built-in replies."},
+ es:{liveDemo:"Demo en vivo",reset:"Reiniciar demo",setupHint:"Ponga los datos reales del negocio de su cliente antes de enseñarlo.",edit:"Editar negocio",preset:"Tipo de negocio",pBarber:"Barbería / salón",pAuto:"Taller mecánico",pContr:"Contratista",pClean:"Servicio de limpieza",shopName:"Nombre del negocio",hood:"Vecindario",hours:"Horario",services:"Servicios",servicesHint:"Uno por línea: nombre — precio — minutos",rules:"Reglas del dueño",rulesHint:"Lo que el asistente siempre o nunca debe hacer",foot:"Solo demo: no se envían textos ni llamadas reales. Las citas, cotizaciones y facturas marcadas \"Ejemplo\" son datos de muestra.",
+  aiLive:"IA en vivo",aiOff:"Modo demo sin conexión",aiWait:"Conectando IA…",sndOn:"Sonido sí",sndOff:"Sonido no",
+  tab1:"Texto y citas",tab2:"Recepcionista de voz",tab3:"Reseñas en Google",tab4:"Cotizaciones y pagos",tab5:"Reporte semanal",
+  pk1:"Todos los paquetes",pk2:"Recepción +",pk3:"Oficina",
+  lede1:"Este es el teléfono del cliente. Toque el botón: llama al negocio, nadie contesta, y segundos después le llega un texto del negocio. Luego déle el teléfono a su cliente y que intente hacer una cita.",
+  lede2:"El cliente llama y AIK contesta. Escriba o toque lo que dice quien llama; AIK contesta en voz alta, en inglés o español, y agenda directo en el calendario.",
+  lede3:"Marque una cita como terminada. Al cliente le llega un pedido de reseña del negocio, en su idioma.",
+  lede4:"Cotizaciones abiertas y facturas sin pagar. AIK escribe y manda cada seguimiento, para que el dueño no tenga que perseguir a nadie.",
+  lede5:"Cada lunes el dueño recibe un texto con los números de la semana. Salen de lo que acaba de hacer en este demo.",
+  custPhone:"Teléfono del cliente",ownerPhone:"Teléfono del dueño",ownerView:"Panel AIK del dueño",
+  callShop:"Llamar al negocio (nadie contesta)",callAgain:"Llamar otra vez",
+  tryLbl:"Déle el teléfono a su cliente, o toque una frase para mandarla como cliente:",
+  calling:"llamando…",noAnswer:"No contestan",callEnded:"Llamada terminada",
+  textMsg:"Mensaje de texto",today:"Hoy",delivered:"Entregado",now:"ahora",
+  emptyThread:"Todavía no hay mensajes. Toque el botón de abajo para empezar.",
+  bizAcct:"Cuenta de empresa",active:"Activo ahora",
+  msgPh:"Mensaje de texto",waPh:"Mensaje",igPh:"Mensaje…",
+  dToday:"Hoy",dMissed:"Llamadas perdidas atendidas",dBooked:"Citas por AIK",dRev:"Ingresos agendados",dNeeds:"Le necesitan",
+  calendar:"Calendario",next7:"Próximos 7 días",closed:"Cerrado",activity:"Actividad",noNotes:"Nada todavía. Aquí aparece todo lo que hace AIK.",
+  handAlert:"Un cliente le necesita. AIK le dijo que usted le escribe.",
+  startCall:"Llamar al negocio",sayPh:"Lo que dice quien llama…",send:"Enviar",speak:"Escriba lo que dice quien llama. AIK contesta en voz alta.",
+  mute:"silencio",keypad:"teclado",speaker:"altavoz",
+  apptList:"Citas",markDone:"Marcar terminada",reviewSent:"Pedido de reseña enviado",noAppts:"Todavía no hay citas.",reviewsSent:"Pedidos de reseña enviados",
+  quotes:"Cotizaciones abiertas",invoices:"Facturas sin pagar",followUp:"Mandar seguimiento",sentNow:"Seguimiento enviado",openQ:"Abierta",paidQ:"Pagada",dueQ:"Sin pagar",daysAgo:"días",sentAgo:"Enviada hace",dueAgo:"Venció hace",markPaid:"Marcar pagada",
+  writeReport:"Mandar el reporte de la semana",reportPh:"Toque el botón para mandar el reporte al teléfono del dueño.",
+  lockHint:"Aquí aparecen los textos del negocio.",
+  example:"Ejemplo",you:"Quien llama",
+  errRate:"Demasiadas solicitudes a la IA. Espere un minuto e intente otra vez.",errGen:"La IA no contestó. Intente enviar otra vez.",
+  offNote:"La IA en vivo no está disponible aquí, así que el demo usa sus respuestas incluidas."}
+};
+const t = k => (T[S.lang]||T.en)[k] ?? T.en[k] ?? k;
+
+const PRESETS = {
+ barber:{name:"Fade Factory",hood:"Bushwick",type:"barbershop",ig:"fadefactory.bk",open:"10:00",close:"19:00",days:[2,3,4,5,6],
+  services:"Haircut — 30 — 30\nFade — 35 — 45\nFade + beard — 50 — 60\nKids cut — 25 — 30\nBeard trim — 20 — 20",
+  rules:"Never quote color or chemical jobs; send those to the owner.\nWalk-ins welcome if a chair is free.\n24-hour notice to cancel.",
+  chips:["¿Tienen cita mañana a las 3?","How much is a fade?","Can I come Saturday morning?","Quiero hablar con el dueño"],
+  quotes:[["Marisol R.","es","Wedding party: 5 cuts + beards",225,3],["James T.","en","Monthly kids' cut plan",80,6]],
+  invoices:[["Derek W.","en","Fade + beard (pay later)",50,4],["Ana P.","es","Kids cut x2",50,9]]},
+ auto:{name:"Myrtle Ave Auto",hood:"Bed-Stuy",type:"auto repair shop",ig:"myrtleaveauto",open:"08:00",close:"18:00",days:[1,2,3,4,5,6],
+  services:"Oil change — 59 — 30\nDiagnostic check — 95 — 60\nBrake pads, per axle (from) — 180 — 90\nTire rotation — 35 — 30\nTire swap, set of 4 — 60 — 45",
+  rules:"Never promise a repair price without seeing the car; only give 'from' prices.\nThe diagnostic fee goes toward the repair.\nNo work on weekends after 4 PM.",
+  chips:["My check engine light is on","¿Cuánto cuesta un cambio de aceite?","Can you do brakes tomorrow morning?","I need to talk to the mechanic"],
+  quotes:[["Luis M.","es","Front and rear brake pads + rotors",640,2],["Karen B.","en","Timing belt replacement",890,5]],
+  invoices:[["Rob S.","en","Diagnostic + battery",245,6],["Yesenia C.","es","Oil change + tire rotation",94,12]]},
+ contractor:{name:"Kings Renovation",hood:"Flatbush",type:"home renovation contractor",ig:"kingsreno.nyc",open:"08:00",close:"17:00",days:[1,2,3,4,5],
+  services:"Free estimate visit — 0 — 60\nSmall repair visit (first hour) — 150 — 60\nBathroom tile, per sq ft (from) — 18 — 0\nInterior painting, per room (from) — 450 — 0",
+  rules:"Never give a final price over text; book a free estimate visit instead.\nWe are licensed and insured in NYC.\nJobs need a 30% deposit to schedule.",
+  chips:["I need my bathroom redone","¿Pueden venir a dar un estimado esta semana?","How much to paint 2 rooms?","Quiero hablar con alguien"],
+  quotes:[["Patricia L.","en","Full bathroom remodel",11400,4],["Héctor G.","es","Kitchen backsplash + paint",2650,8]],
+  invoices:[["Sam K.","en","Deposit: basement painting",600,5],["María J.","es","Final payment: floor tile",1850,10]]},
+ cleaning:{name:"Sparkle Clean BK",hood:"Sunset Park",type:"home cleaning service",ig:"sparkleclean.bk",open:"08:00",close:"18:00",days:[1,2,3,4,5,6],
+  services:"Standard clean, 1 bedroom — 120 — 120\nStandard clean, 2 bedrooms — 160 — 150\nDeep clean, 1 bedroom — 200 — 180\nMove-out clean (from) — 250 — 240",
+  rules:"We bring all supplies.\nNo mold removal or biohazard jobs; send those to the owner.\nCancel at least 24 hours ahead or pay a $40 fee.",
+  chips:["Do you have anything Friday?","¿Cuánto cuesta una limpieza profunda?","I'm moving out next week","Quiero hablar con la dueña"],
+  quotes:[["Jen O.","en","Weekly cleaning, 2BR (4 visits)",560,3],["Rosa V.","es","Move-out clean, 3BR",380,7]],
+  invoices:[["Chris D.","en","Deep clean, 1BR",200,5],["Gloria A.","es","Standard clean x2",240,11]]}
+};
+
+const KEY="aik-demo-v2";
+function freshState(preset="barber", lang, sound=true){
+  const p=PRESETS[preset];
+  const s={lang:lang||"en",sound,tab:0,channel:"sms",
+    shop:{preset,name:p.name,hood:p.hood,type:p.type,open:p.open,close:p.close,days:[...p.days],services:p.services,rules:p.rules},
+    thread:[],phase:"idle",bookings:[],notes:[],call:{state:"idle",lines:[],start:0},items:[],report:"",
+    stats:{missed:0,handoffs:0,reviews:0,followups:0,convos:0}};
+  const open=nextDays().filter(d=>s.shop.days.includes(d.getDay())).slice(1,3);
+  const sv=parseServices(s.shop.services);
+  if(open[0]&&sv[0]) s.bookings.push({id:uid(),service:sv[0].n,price:sv[0].p,date:iso(open[0]),time:"11:00",name:"Carlos",lang:"en",ex:true});
+  if(open[1]&&sv[1]) s.bookings.push({id:uid(),service:sv[1].n,price:sv[1].p,date:iso(open[1]),time:"15:30",name:"Ashley",lang:"es",ex:true});
+  p.quotes.forEach(q=>s.items.push({id:uid(),kind:"quote",name:q[0],lang:q[1],what:q[2],amt:q[3],days:q[4],st:"open"}));
+  p.invoices.forEach(q=>s.items.push({id:uid(),kind:"invoice",name:q[0],lang:q[1],what:q[2],amt:q[3],days:q[4],st:"open"}));
+  return s;
+}
+let S;
+try{ S=JSON.parse(localStorage.getItem(KEY)); }catch(e){}
+if(!S||!S.shop) S=freshState();
+if(S.phase==="calling"||S.phase==="noanswer") S.phase=S.thread.length?"thread":"idle";
+if(S.call&&(S.call.state==="live"||S.call.state==="ringing")) S.call.state="ended";
+function save(){ try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){} }
+
+function uid(){return Math.random().toString(36).slice(2,9)}
+function iso(d){return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function nextDays(){const a=[];const b=new Date();b.setHours(0,0,0,0);for(let i=0;i<7;i++){const d=new Date(b);d.setDate(b.getDate()+i);a.push(d)}return a}
+function loc(){return S.lang==="es"?"es-US":"en-US"}
+function dLabel(isoStr,opts={weekday:"short",month:"short",day:"numeric"},l){const [y,m,dd]=isoStr.split("-").map(Number);return new Date(y,m-1,dd).toLocaleDateString(l||loc(),opts)}
+function tLabel(hm,l){const [h,m]=hm.split(":").map(Number);const d=new Date();d.setHours(h,m,0,0);return d.toLocaleTimeString(l||loc(),{hour:"numeric",minute:"2-digit"})}
+function nowLabel(){return new Date().toLocaleTimeString(loc(),{hour:"numeric",minute:"2-digit"})}
+function clockNow(){return new Date().toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"}).replace(/\s?[AP]M/,"")}
+function money(n){return "$"+Number(n).toLocaleString("en-US")}
+function parseServices(txt){return txt.split("\n").map(l=>l.split(/\s+[—–-]\s+/)).filter(a=>a[0]&&a[0].trim()).map(a=>({n:a[0].trim(),p:Number(String(a[1]||"0").replace(/[^\d.]/g,""))||0,m:Number(a[2])||30}))}
+function toMin(hm){const [h,m]=hm.split(":").map(Number);return h*60+m}
+function fromMin(x){return String(Math.floor(x/60)).padStart(2,"0")+":"+String(x%60).padStart(2,"0")}
+function openSlots(){
+  const out={};const now=new Date();const nowMin=now.getHours()*60+now.getMinutes();
+  for(const d of nextDays()){
+    if(!S.shop.days.includes(d.getDay())) continue;
+    const k=iso(d);const taken=new Set(S.bookings.filter(b=>b.date===k).map(b=>b.time));
+    const list=[];for(let x=toMin(S.shop.open);x<=toMin(S.shop.close)-30;x+=30){
+      if(k===iso(now)&&x<=nowMin+30) continue; const hm=fromMin(x); if(!taken.has(hm)) list.push(hm);}
+    if(list.length) out[k]=list;
+  }
+  return out;
+}
+const esRx=/[ñáéíóú¿¡]|\b(hola|cita|cuánto|cuanto|mañana|manana|quiero|puedo|tienen|gracias|precio|corte|dueñ|hablar|semana|limpieza|estimado|soy|llamo|sí)\b/i;
+const isEs=s=>esRx.test(s);
+const el=(tag,attrs={},...kids)=>{const e=document.createElement(tag);for(const[k,v] of Object.entries(attrs)){if(k==="class")e.className=v;else if(k==="html")e.innerHTML=v;else if(k.startsWith("on"))e[k]=v;else if(v!==false&&v!=null)e.setAttribute(k,v===true?"":v)}for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)))}return e};
+const svg=(d,w=20,extra="")=>el("span",{style:"display:inline-grid",html:`<svg viewBox="0 0 24 24" width="${w}" height="${w}" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" ${extra}>${d}</svg>`});
+const IC={
+ phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/>',
+ missed:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/><path d="M16 3l5 5M21 3l-5 5"/>',
+ back:'<path d="M15 5l-7 7 7 7"/>',chev:'<path d="M9 6l6 6-6 6"/>',
+ video:'<rect x="2.5" y="6" width="13" height="12" rx="3"/><path d="M15.5 10.5l6-3.5v10l-6-3.5"/>',
+ up:'<path d="M12 19V5M6 11l6-6 6 6"/>',plus:'<path d="M12 5v14M5 12h14"/>',
+ cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+ hand:'<path d="M12 9v4M12 17h.01"/><path d="M10.3 3.9L2.4 18a2 2 0 0 0 1.7 3h15.8a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/>',
+ msg:'<path d="M21 11.5a8.4 8.4 0 0 1-12.2 7.5L3 21l2-5.3A8.5 8.5 0 1 1 21 11.5z"/>',
+ mic:'<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+ grid:'<circle cx="6" cy="6" r="1.2"/><circle cx="12" cy="6" r="1.2"/><circle cx="18" cy="6" r="1.2"/><circle cx="6" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="18" cy="12" r="1.2"/><circle cx="6" cy="18" r="1.2"/><circle cx="12" cy="18" r="1.2"/><circle cx="18" cy="18" r="1.2"/>',
+ spk:'<path d="M4 9v6h4l5 4V5L8 9H4z"/><path d="M16.5 8.5a5 5 0 0 1 0 7M19 6a8.5 8.5 0 0 1 0 12"/>',
+ hang:'<path d="M3 15c5-5 13-5 18 0l-2.5 2.5-3.5-1.5v-3a12 12 0 0 0-6 0v3L5.5 17.5z" fill="currentColor"/>',
+ cam:'<rect x="3" y="7" width="18" height="13" rx="3"/><circle cx="12" cy="13.5" r="3.5"/><path d="M8 7l1.5-3h5L16 7"/>'
+};
+function initials(n){return (n||"?").split(/\s+/).map(w=>w[0]).join("").slice(0,2).toUpperCase()}
+function igHandle(){const p=PRESETS[S.shop.preset];return S.shop.name===p.name?p.ig:(S.shop.name||"shop").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,18)}
+
+/* sound: Web Audio, only started from a tap */
+let AC=null;
+function ac(){ if(!S.sound) return null; try{ AC=AC||new (window.AudioContext||window.webkitAudioContext)(); if(AC.state==="suspended") AC.resume(); return AC; }catch(e){ return null; } }
+function tone(f,start,dur,vol=.12,type="sine"){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.type=type;o.frequency.value=f;g.gain.setValueAtTime(0,a.currentTime+start);g.gain.linearRampToValueAtTime(vol,a.currentTime+start+.015);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+start+dur);o.connect(g).connect(a.destination);o.start(a.currentTime+start);o.stop(a.currentTime+start+dur+.05)}
+const sfx={
+ recv(){tone(1318,0,.14,.1);tone(1760,.12,.22,.09)},
+ sent(){const a=ac();if(!a)return;const o=a.createOscillator(),g=a.createGain();o.frequency.setValueAtTime(500,a.currentTime);o.frequency.exponentialRampToValueAtTime(1400,a.currentTime+.12);g.gain.setValueAtTime(.06,a.currentTime);g.gain.exponentialRampToValueAtTime(.0001,a.currentTime+.16);o.connect(g).connect(a.destination);o.start();o.stop(a.currentTime+.2)},
+ ring(){tone(440,0,1.8,.06);tone(480,0,1.8,.06)},
+ busy(){[0,.5,1].forEach(s=>{tone(480,s,.25,.07);tone(620,s,.25,.07)})},
+ ding(){tone(988,0,.35,.08,"triangle")}
+};
+
+/* AI */
+let sample=null, aiState="wait";
+function setPill(){const p=document.getElementById("aiPill");p.className="pill "+(aiState==="live"?"live":aiState==="off"?"off":"");document.getElementById("aiTxt").textContent=t(aiState==="live"?"aiLive":aiState==="off"?"aiOff":"aiWait")}
+function shopBlock(){
+  const sv=parseServices(S.shop.services); const dn=["Sun","Mon","Tue","Wed","Thu","Fri","Sat"]; const slots=openSlots();
+  const slotTxt=Object.entries(slots).map(([k,v])=>`${dLabel(k,{weekday:"short",month:"short",day:"numeric"},"en-US")} (${k}): ${v.join(", ")}`).join("\n")||"No open times this week.";
+  const now=new Date();
+  return `Business: ${S.shop.name}, a ${S.shop.type} in ${S.shop.hood}, Brooklyn, NY.
+Today is ${now.toLocaleDateString("en-US",{weekday:"long",month:"long",day:"numeric",year:"numeric"})} (${iso(now)}), current time ${now.toLocaleTimeString("en-US",{hour:"numeric",minute:"2-digit"})}.
+Hours: ${S.shop.days.map(d=>dn[d]).join(", ")} ${S.shop.open}–${S.shop.close}. Closed other days.
+Services and prices (the ONLY ones you may mention; 'from' means starting price):
+${sv.map(s=>`- ${s.n}: $${s.p}${s.m?` (${s.m} min)`:""}`).join("\n")}
+Owner's rules:
+${S.shop.rules}
+Open appointment start times, next 7 days (24h clock):
+${slotTxt}`;
+}
+async function askAI(mode, convo){
+  const prompt=`You are AIK, the automated ${mode==="voice"?"phone receptionist (your words are spoken aloud on a phone call)":"text-message booking assistant"} for a small business. Customers reach it by ${mode==="voice"?"phone":"text, WhatsApp or Instagram DM"}.
+
+${shopBlock()}
+
+How to behave:
+- Reply in the language of the customer's latest message (English or Spanish). Sound warm and local, never robotic.
+- ${mode==="voice"?"Speak in 1–2 short sentences. No lists, no symbols, no emojis. Say times like 'three o'clock' or 'tres de la tarde'.":"Write like a real text message from a friendly front desk: 1–3 short sentences, no markdown, no lists."}
+- In your first reply in a conversation, say you are ${S.shop.name}'s automated assistant.
+- To book you need: a service, an open date and time from the list, and the customer's first name. Ask for what's missing, one thing at a time. When you have all three, book it and confirm day, time and service.
+- If the time they want isn't open or the business is closed, offer the 2 closest open times.
+- Use only the prices and rules above. Never invent prices, discounts, availability or policies.
+- If they ask for a person, are upset, or ask something the info above doesn't cover (or the owner's rules say to send to the owner), say the owner will get back to them shortly, and set "handoff".
+
+Conversation so far:
+${convo.map(m=>(m.who==="cust"?"Customer: ":"Assistant: ")+m.text).join("\n")}
+
+Reply with only JSON, exactly this shape:
+{"reply":"what you say to the customer","lang":"en or es","booking":null or {"service":"exact service name from the list","date":"YYYY-MM-DD","time":"HH:MM","name":"first name"},"handoff":null or "short reason","owner_note":"one short line telling the owner what happened, written in ${S.lang==="es"?"Spanish":"English"}"}`;
+  return await sample.json(prompt,{modelTier:"quick",cache:false});
+}
+const HIDE=["not_granted","sampling_disabled","not_declared","capability_disabled","capability_removed","tools_unavailable"];
+async function aiText(prompt){ if(!(sample&&aiState==="live")) return null; try{ const r=await sample(prompt,{modelTier:"quick",cache:false}); return r.text.trim(); }catch(e){ if(HIDE.includes(e?.code)){aiState="off";setPill()} return null; } }
+
+/* offline fallback replies */
+function fallback(convo){
+  const last=convo[convo.length-1].text; const es=isEs(last);
+  const L=es?"es-US":"en-US";
+  const sv=parseServices(S.shop.services); const slots=openSlots(); const days=Object.keys(slots);
+  const custAll=convo.filter(m=>m.who==="cust").map(m=>m.text).join(" ");
+  const first=convo.filter(m=>m.who!=="cust").length<=1;
+  const intro = first ? (es?`Soy el asistente automático de ${S.shop.name}. `:`This is ${S.shop.name}'s automated assistant. `) : "";
+  const R=(reply,extra={})=>({reply,lang:es?"es":"en",booking:null,handoff:null,owner_note:"",...extra});
+  if(/dueñ|owner|person|persona|hablar con|talk to|mechanic|mecánico|alguien|someone|manager|encargad/i.test(last))
+    return R(intro+(es?"Claro, le aviso al dueño ahora mismo y le escribe en un rato.":"Of course. I'm letting the owner know now and they'll text you back shortly."),{handoff:"asked for a person",owner_note:(S.lang==="es"?"Un cliente quiere hablar con usted: ":"A customer wants to talk to you: ")+`"${last}"`});
+  const first1=s=>s.n.split(/[ ,(]/)[0];
+  const svc = sv.find(s=>new RegExp("\\b"+first1(s),"i").test(custAll)) || null;
+  if(/cuánto|cuanto|price|how much|cost|precio|cuesta|rates?\b/i.test(last) && !/\d{1,2}\s*(am|pm|:)/i.test(last)){
+    const s2=sv.find(s=>new RegExp("\\b"+first1(s),"i").test(last));
+    if(s2) return R(intro+(es?`${s2.n} cuesta $${s2.p}. ¿Quiere que le haga una cita?`:`A ${s2.n.toLowerCase()} is $${s2.p}. Want me to book you in?`));
+    return R(intro+(es?"Estos son nuestros precios: ":"Here are our prices: ")+sv.slice(0,4).map(s=>`${s.n} $${s.p}`).join(", ")+(es?". ¿Quiere una cita?":". Want me to book you in?"));
+  }
+  let day=null; if(/mañana|manana|tomorrow/i.test(custAll)){const d=new Date();d.setDate(d.getDate()+1);day=iso(d)}
+  const wd=["sun|dom","mon|lun","tue|martes","wed|mié|mie","thu|jue","fri|vie","sat|sáb|sab"];
+  wd.forEach((rx,i)=>{if(new RegExp("\\b("+rx+")","i").test(custAll)){const d=nextDays().find(x=>x.getDay()===i);if(d)day=iso(d)}});
+  const tm=custAll.match(/\b(\d{1,2})(?::(\d{2}))?\s*(am|pm|de la tarde|de la mañana)?(?!\d)/i); let time=null;
+  if(tm&&Number(tm[1])>=1&&Number(tm[1])<=12){let h=Number(tm[1]);const ap=(tm[3]||"").toLowerCase();if((ap==="pm"||ap.includes("tarde"))&&h<12)h+=12;if(!ap&&h<8)h+=12;time=String(h).padStart(2,"0")+":"+(tm[2]||"00")}
+  const nm=custAll.match(/(?:soy|me llamo|i'm|i am|my name is|name's|it's)\s+([A-ZÁÉÍÓÚÑa-záéíóúñ]{2,})/i);
+  const name=nm&&!/^(a|un|una|the|interested|looking|free|available|moving)$/i.test(nm[1])?nm[1][0].toUpperCase()+nm[1].slice(1):null;
+  if(day && !slots[day]){ const alt=days.slice(0,2).map(k=>dLabel(k,undefined,L)+" "+tLabel(slots[k][0],L)).join(es?" o ":" or ");
+    return R(intro+(es?`Ese día no tenemos espacio. Tengo ${alt}. ¿Le sirve alguno?`:`We're closed or full that day. I have ${alt}. Does one work?`));}
+  if(day && time && slots[day] && !slots[day].includes(time)){ const near=slots[day].slice().sort((a,b)=>Math.abs(toMin(a)-toMin(time))-Math.abs(toMin(b)-toMin(time))).slice(0,2).map(x=>tLabel(x,L)).join(es?" o ":" or ");
+    return R(intro+(es?`A esa hora no hay espacio, pero tengo ${near}. ¿Cuál prefiere?`:`That time's taken, but I have ${near}. Which works?`));}
+  if(day && time && slots[day]?.includes(time)){
+    if(!svc) return R(intro+(es?`¡Sí hay espacio el ${dLabel(day,undefined,L)} a las ${tLabel(time,L)}! ¿Qué servicio quiere? (${sv.slice(0,3).map(s=>s.n).join(", ")})`:`Yes, ${dLabel(day,undefined,L)} at ${tLabel(time,L)} is open! Which service? (${sv.slice(0,3).map(s=>s.n).join(", ")})`));
+    if(!name) return R(intro+(es?`Tengo el ${dLabel(day,undefined,L)} a las ${tLabel(time,L)} para ${svc.n}. ¿A nombre de quién la pongo?`:`I have ${dLabel(day,undefined,L)} at ${tLabel(time,L)} for a ${svc.n.toLowerCase()}. What name should I put it under?`));
+    return R(es?`¡Listo, ${name}! Le reservé ${svc.n} el ${dLabel(day,undefined,L)} a las ${tLabel(time,L)}. Le mandamos un recordatorio el día antes.`:`You're all set, ${name}! ${svc.n} on ${dLabel(day,undefined,L)} at ${tLabel(time,L)}. We'll text you a reminder the day before.`,{booking:{service:svc.n,date:day,time,name}});
+  }
+  if(day||time||/book|cita|appointment|available|disponible|espacio|come in|venir|estimate|estimado|morning|afternoon|anything|algo|moving/i.test(last)){
+    const k=day&&slots[day]?day:days[0]; const opts=k?slots[k].slice(0,3).map(x=>tLabel(x,L)).join(", "):"";
+    return R(intro+(k?(es?`Para el ${dLabel(k,undefined,L)} tengo ${opts}. ¿Qué hora le queda mejor?`:`For ${dLabel(k,undefined,L)} I have ${opts}. What time works best?`):(es?"Esta semana estamos llenos. Le aviso al dueño.":"We're full this week. I'll let the owner know.")));
+  }
+  if(svc) return R(intro+(es?`¡Claro! ${svc.n} cuesta $${svc.p}. ¿Qué día y hora le queda bien?`:`Sure! A ${svc.n.toLowerCase()} is $${svc.p}. What day and time work for you?`));
+  return R(intro+(es?"¡Gracias por escribir! ¿Quiere hacer una cita o tiene alguna pregunta sobre precios?":"Thanks for reaching out! Want to book an appointment, or do you have a question about prices?"));
+}
+
+let toastMsg=null, toastTimer=null;
+function toast(msg){toastMsg=msg;clearTimeout(toastTimer);toastTimer=setTimeout(()=>{toastMsg=null;document.querySelector(".toast")?.remove()},4200)}
+function applyResult(r, source){
+  const out={reply:String(r?.reply||"").trim().replace(/\.\.(?=\s|$)/g,"."),lang:r?.lang==="es"?"es":"en"};
+  if(r?.booking && r.booking.date && r.booking.time){
+    const b=r.booking; const slots=openSlots(); const sv=parseServices(S.shop.services);
+    const tm=String(b.time).slice(0,5);
+    const svc=sv.find(s=>s.n.toLowerCase()===String(b.service||"").toLowerCase())||sv.find(s=>String(b.service||"").toLowerCase().includes(s.n.toLowerCase().split(/[ ,(]/)[0]))||sv[0];
+    if(slots[b.date]?.includes(tm)){
+      const nb={id:uid(),service:svc.n,price:svc.p,date:b.date,time:tm,name:String(b.name||"Customer").slice(0,30),lang:out.lang,src:source,fresh:true};
+      S.bookings.forEach(x=>x.fresh=false); S.bookings.push(nb);
+      const via=source==="voice"?(S.lang==="es"?"por teléfono":"by phone"):S.channel==="ig"?"Instagram":S.channel==="wa"?"WhatsApp":(S.lang==="es"?"por texto":"by text");
+      addNote("book",`${nb.name}: ${nb.service}, ${dLabel(nb.date)} ${tLabel(nb.time)} (${via})`);
+      toast((S.lang==="es"?"Nueva cita: ":"New booking: ")+`${nb.name} · ${nb.service} · ${dLabel(nb.date)} ${tLabel(nb.time)}`);
+      out.booked=nb;
+    }
+  }
+  if(r?.handoff){S.stats.handoffs++;addNote("hand",String(r.owner_note||r.handoff));toast(t("handAlert"));out.handoff=true}
+  return out;
+}
+function addNote(kind,text){S.notes.unshift({kind,text,at:nowLabel()});}
+
+/* phone pieces */
+function statusBar(dark){
+  return el("div",{class:"status"+(dark?" dark":"")},el("span",{},clockNow()),
+    el("span",{class:"icons",html:`<svg width="18" height="12" viewBox="0 0 18 12" fill="currentColor" aria-hidden="true"><rect x="0" y="8" width="3" height="4" rx="1"/><rect x="5" y="5.5" width="3" height="6.5" rx="1"/><rect x="10" y="3" width="3" height="9" rx="1"/><rect x="15" y="0" width="3" height="12" rx="1"/></svg><svg width="16" height="12" viewBox="0 0 16 12" fill="currentColor" aria-hidden="true"><path d="M8 2.5c2.3 0 4.4.9 6 2.4l1.2-1.3A10.4 10.4 0 0 0 8 .7 10.4 10.4 0 0 0 .8 3.6L2 4.9a8.6 8.6 0 0 1 6-2.4zm0 3.6c1.3 0 2.6.5 3.5 1.4l1.3-1.3A6.8 6.8 0 0 0 8 4.3c-1.9 0-3.6.7-4.8 1.9l1.3 1.3c.9-.9 2.2-1.4 3.5-1.4zM8 9.6 6 7.6a2.8 2.8 0 0 1 4 0z"/></svg><svg width="26" height="13" viewBox="0 0 26 13" aria-hidden="true"><rect x=".5" y=".5" width="22" height="12" rx="3.5" fill="none" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="16" height="9" rx="2" fill="currentColor"/><path d="M24 4.5v4c.8-.3 1.3-1.1 1.3-2s-.5-1.7-1.3-2z" fill="currentColor" opacity=".45"/></svg>`}));
+}
+function iphone(inner,{dark=false,banner=null}={}){
+  return el("div",{class:"iphone"},el("div",{class:"iscreen"},el("div",{class:"island"}),inner,banner,el("div",{class:"homebar"+(dark?" light":"")})));
+}
+function bannerEl(app,title,body,when){return el("div",{class:"banner"},el("span",{class:"appic "+(app||"")},app==="aik"?"AIK":svg(IC.msg,22)),el("div",{style:"min-width:0"},el("div",{class:"bt"},el("span",{},title),el("small",{},when||t("now"))),el("div",{class:"bb"},body)))}
+function appHeader(ch){
+  const name=S.shop.name;
+  if(ch==="wa") return el("div",{class:"apphead"},el("span",{class:"back"},svg(IC.back,24)),el("div",{class:"mid"},el("span",{class:"ava"},initials(name)),el("span",{class:"nm"},name),el("span",{class:"sub"},t("bizAcct"))),el("span",{class:"act",style:"gap:14px"},svg(IC.video,22),svg(IC.phone,20)));
+  if(ch==="ig") return el("div",{class:"apphead"},el("span",{class:"back"},svg(IC.back,24)),el("div",{class:"mid"},el("span",{class:"ava"},initials(name)),el("span",{class:"nm"},igHandle()),el("span",{class:"sub"},t("active"))),el("span",{class:"act",style:"gap:14px"},svg(IC.phone,20),svg(IC.video,22)));
+  return el("div",{class:"apphead"},el("span",{class:"back"},svg(IC.back,26)),el("div",{class:"mid"},el("span",{class:"ava"},initials(name)),el("span",{class:"nm"},name," ",svg(IC.chev,11))),el("span",{class:"act"},svg(IC.video,24)));
+}
+const ticks='<svg width="16" height="11" viewBox="0 0 16 11" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" aria-hidden="true"><path d="M1 6l3 3 6-7M6 9l1 .5L14 2"/></svg>';
+function threadEl(msgs,{typing=false,ch="sms",empty=""}={}){
+  const th=el("div",{class:"ithread",id:"thread"});
+  if(!msgs.length&&!typing){th.append(el("div",{class:"emptyhint"},empty));return th}
+  let prev=null, stampDone=false;
+  msgs.forEach(m=>{
+    if(m.who==="sys"){th.append(el("div",{class:"note-sys"},m.text));prev=null;return}
+    if(!stampDone){th.append(el("div",{class:"stamp"},ch==="sms"?el("span",{},el("b",{},t("textMsg")),el("br"),`${t("today")} ${m.at}`):t("today")));stampDone=true}
+    th.append(el("div",{class:"b "+(m.who==="cust"?"me":"them")+(prev===m.who?" same":"")},m.text,el("span",{class:"tm",html:`${m.at}${m.who==="cust"?ticks:""}`})));
+    prev=m.who;
+  });
+  const last=[...msgs].reverse().find(m=>m.who!=="sys");
+  if(last&&last.who==="cust"&&!typing) th.append(el("div",{class:"dlv"},t("delivered")));
+  if(typing) th.append(el("div",{class:"typing-b"},el("i"),el("i"),el("i")));
+  return th;
+}
+
+/* render */
+const TABS=[["tab1","pk1"],["tab2","pk2"],["tab3","pk2"],["tab4","pk3"],["tab5","pk3"]];
+let bannerNow=null, bannerTimer=null;
+function showBanner(b){bannerNow=b;clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>{bannerNow=null;document.querySelector(".iscreen>.banner")?.remove()},4500)}
+function render(){
+  document.documentElement.lang=S.lang;
+  document.querySelectorAll("[data-t]").forEach(e=>e.textContent=t(e.dataset.t));
+  document.getElementById("lnEn").setAttribute("aria-pressed",S.lang==="en");
+  document.getElementById("lnEs").setAttribute("aria-pressed",S.lang==="es");
+  const sb=document.getElementById("sndBtn"); sb.setAttribute("aria-pressed",S.sound?"true":"false"); sb.textContent=t(S.sound?"sndOn":"sndOff");
+  document.getElementById("shopTitle").textContent=S.shop.name||"—";
+  setPill();
+  document.getElementById("tabs").replaceChildren(...TABS.map(([k,p],i)=>el("button",{type:"button",role:"tab","aria-selected":S.tab===i?"true":"false",onclick:()=>{S.tab=i;bannerNow=null;save();render()}},el("b",{},t(k)),el("span",{},t(p)))));
+  document.getElementById("lede").textContent=t("lede"+(S.tab+1));
+  const focusId=document.activeElement?.id;
+  document.getElementById("view").replaceChildren([viewText,viewVoice,viewReviews,viewMoney,viewReport][S.tab]());
+  document.querySelectorAll("#thread,.caps").forEach(n=>n.scrollTop=n.scrollHeight);
+  const f=focusId&&document.getElementById(focusId); if(f&&!f.disabled&&f.tagName==="INPUT") f.focus();
+}
+function stage(left,right){return el("div",{class:"stage"},el("div",{class:"col"},left),el("div",{class:"col"},right))}
+
+function dashboard(extra){
+  const live=S.bookings.filter(b=>!b.ex); const rev=live.reduce((a,b)=>a+b.price,0);
+  const hand=S.notes.find(n=>n.kind==="hand");
+  return el("div",{class:"dash"},
+    el("div",{class:"dhead"},el("span",{class:"lg"},"AI",el("span",{},"K")),el("b",{},S.shop.name),el("small",{},el("i"),t("dToday"))),
+    toastMsg?el("div",{class:"toast"},el("i"),toastMsg):null,
+    el("div",{class:"dbody"},
+      el("div",{class:"tiles"},el("div",{class:"tile c"},el("b",{},S.stats.missed),el("span",{},t("dMissed"))),el("div",{class:"tile v"},el("b",{},live.length),el("span",{},t("dBooked"))),el("div",{class:"tile t"},el("b",{},money(rev)),el("span",{},t("dRev"))),el("div",{class:"tile a"},el("b",{},S.stats.handoffs),el("span",{},t("dNeeds")))),
+      hand?el("div",{class:"alert"},svg(IC.hand,18),el("span",{},hand.text)):null,
+      extra||null,
+      el("div",{class:"sect"},el("h4",{},el("span",{},t("calendar")),el("span",{class:"r"},t("next7"))),calendarEl()),
+      el("div",{class:"sect"},el("h4",{},t("activity")),S.notes.length?el("div",{class:"feed"},S.notes.map(n=>el("div",{class:"fi"},el("span",{class:"ic "+n.kind},svg({book:IC.cal,miss:IC.missed,hand:IC.hand,info:IC.info}[n.kind],15)),el("span",{},n.text),el("time",{},n.at)))):el("p",{class:"muted"},t("noNotes")))));
+}
+function calendarEl(){
+  return el("div",{class:"cal"},el("div",{class:"calgrid"},nextDays().map((d,i)=>{
+    const k=iso(d),open=S.shop.days.includes(d.getDay());
+    const bs=S.bookings.filter(b=>b.date===k).sort((a,b)=>a.time.localeCompare(b.time));
+    return el("div",{class:"day"+(open?"":" closed")+(i===0?" today":"")},el("h4",{},d.toLocaleDateString(loc(),{weekday:"short"}),el("small",{},d.toLocaleDateString(loc(),{month:"short",day:"numeric"}))),
+      !open?el("span",{class:"closedtxt"},t("closed")):null,
+      bs.map(b=>el("div",{class:"appt"+(b.fresh?" new":"")+(b.ex?" ex":"")+(b.done?" done":"")},el("b",{},tLabel(b.time)),`${b.name} · ${b.service}`,b.ex?el("span",{class:"extag"},t("example")):null)));
+  })));
+}
+function callScreen(stateTxt,{caps=null,live=false,onEnd=null}={}){
+  return el("div",{class:"callscr"+(speaking?" speaking":"")},statusBar(true),
+    el("div",{class:"who"},caps?null:el("span",{class:"ava"},initials(S.shop.name)),el("small",{id:"cdur"},stateTxt),el("b",{},S.shop.name),caps?el("div",{class:"wave"},el("i"),el("i"),el("i"),el("i"),el("i")):null),
+    caps||el("div",{style:"flex:1"}),
+    el("div",{class:"callgrid"},[["mute",IC.mic],["keypad",IC.grid],["speaker",IC.spk,!!caps]].map(([k,ic,on])=>el("div",{class:"cbtn"+(on?" on":"")},el("span",{},svg(ic,24)),t(k)))),
+    el("button",{type:"button",class:"endcall","aria-label":"End call",disabled:!live,onclick:onEnd},svg(IC.hang,30)));
+}
+
+/* tab 1: text-back & booking */
+let busy=false, lastErr="";
+function viewText(){
+  const ch=S.channel; let inner;
+  if(S.phase==="calling"||S.phase==="noanswer") inner=callScreen(S.phase==="calling"?t("calling"):t("noAnswer"));
+  else {
+    const inp=el("input",{type:"text",id:"custIn",placeholder:t(ch==="wa"?"waPh":ch==="ig"?"igPh":"msgPh"),autocomplete:"off",disabled:!S.thread.length||busy,"aria-label":"Message"});
+    const go=()=>{const v=inp.value.trim();if(v){inp.value="";custSays(v)}};
+    inp.onkeydown=e=>{if(e.key==="Enter")go()};
+    inner=el("div",{class:"ch-"+ch,style:"display:flex;flex-direction:column;flex:1;min-height:0"},statusBar(false),appHeader(ch),
+      threadEl(S.thread,{typing:busy,ch,empty:t("emptyThread")}),
+      el("div",{class:"icomp"},el("span",{class:"plus","aria-hidden":"true"},svg(ch==="ig"?IC.cam:IC.plus,18)),
+        el("div",{class:"field"},inp,el("button",{type:"button",class:"go","aria-label":t("send"),disabled:!S.thread.length||busy,onclick:go},svg(IC.up,17,'stroke-width="2.6"')))));
+  }
+  const dark=S.phase==="calling"||S.phase==="noanswer";
+  const phone=iphone(inner,{dark,banner:bannerNow&&!dark?bannerEl(bannerNow.app,bannerNow.title,bannerNow.body):null});
+  const chanSel=el("div",{class:"seg",style:"border-color:var(--line);justify-self:center"},[["sms","SMS"],["wa","WhatsApp"],["ig","Instagram"]].map(([k,v])=>el("button",{type:"button",style:"color:var(--ink)","aria-pressed":ch===k?"true":"false",onclick:()=>{S.channel=k;save();render()}},v)));
+  const actions=el("div",{class:"actions"},
+    el("button",{type:"button",class:"bigbtn",disabled:dark||busy,onclick:missedCall},svg(IC.missed,18),S.thread.length?t("callAgain"):t("callShop")),
+    S.thread.length?el("div",{class:"trylbl"},t("tryLbl")):null,
+    S.thread.length?el("div",{class:"chips"},PRESETS[S.shop.preset].chips.map(c=>el("button",{type:"button",disabled:busy,onclick:()=>custSays(c)},c))):null,
+    lastErr?el("div",{class:"err"},lastErr):null,
+    aiState==="off"?el("div",{class:"muted",style:"font-size:13px"},t("offNote")):null);
+  return stage([el("div",{class:"coltitle"},t("custPhone")),chanSel,phone,actions],[el("div",{class:"coltitle"},t("ownerView")),dashboard()]);
+}
+function missedCall(){
+  ac(); lastErr=""; bannerNow=null; S.thread=[]; S.phase="calling"; save(); render(); sfx.ring();
+  setTimeout(()=>{S.phase="noanswer";render();sfx.busy()},2600);
+  setTimeout(()=>{
+    S.phase="thread"; S.stats.missed++; S.stats.convos++;
+    addNote("miss",(S.lang==="es"?"Llamada perdida de (347) 555-0142. AIK le mandó un texto en 3 segundos.":"Missed call from (347) 555-0142. AIK texted them back in 3 seconds."));
+    const txt=`Hi! Sorry we missed your call at ${S.shop.name}. Want to book? Just reply here.\n¡Hola! Perdón que no contestamos en ${S.shop.name}. ¿Quiere una cita? Responda aquí.`;
+    S.thread.push({who:"sys",text:`${t("noAnswer")} · ${nowLabel()}`});
+    S.thread.push({who:"shop",text:txt,at:nowLabel()});
+    showBanner({app:S.channel==="wa"?"wa":S.channel==="ig"?"ig":"",title:S.channel==="ig"?igHandle():S.shop.name,body:txt});
+    sfx.recv(); save(); render(); document.getElementById("custIn")?.focus();
+  },4300);
+}
+async function custSays(text){
+  if(busy||!S.thread.length) return; ac(); lastErr=""; bannerNow=null;
+  S.thread.push({who:"cust",text,at:nowLabel()}); busy=true; sfx.sent(); save(); render();
+  const convo=S.thread.filter(m=>m.who!=="sys").map(m=>({who:m.who,text:m.text}));
+  const t0=Date.now(); let r=null;
+  if(sample && aiState==="live"){
+    try{ r=await askAI("text",convo); }
+    catch(e){
+      if(HIDE.includes(e?.code)){aiState="off";r=fallback(convo);}
+      else { busy=false; lastErr=e?.code==="rate_limited"?t("errRate"):t("errGen"); S.thread.pop(); save(); render(); const i=document.getElementById("custIn"); if(i) i.value=text; return; }
+    }
+  } else r=fallback(convo);
+  const wait=Math.max(0,1400-(Date.now()-t0)); if(wait) await new Promise(res=>setTimeout(res,wait));
+  const out=applyResult(r,"text");
+  if(out.reply) S.thread.push({who:"shop",text:out.reply,at:nowLabel()});
+  if(out.booked) setTimeout(()=>sfx.ding(),350);
+  busy=false; sfx.recv(); save(); render(); document.getElementById("custIn")?.focus();
+}
+
+/* tab 2: voice */
+let speaking=false, callTimer=null;
+function speak(text,lang){
+  try{ if(!S.sound) return; const u=new SpeechSynthesisUtterance(text); u.lang=lang==="es"?"es-US":"en-US"; u.rate=1.03;
+    const vs=speechSynthesis.getVoices().filter(v=>v.lang&&v.lang.toLowerCase().startsWith(lang==="es"?"es":"en")); if(vs.length) u.voice=vs.find(v=>/(US|Google|Natural|Samantha|Paulina)/i.test(v.name+v.lang))||vs[0];
+    u.onstart=()=>{speaking=true;document.querySelector(".callscr")?.classList.add("speaking")};
+    u.onend=u.onerror=()=>{speaking=false;document.querySelector(".callscr")?.classList.remove("speaking")};
+    speechSynthesis.speak(u);
+  }catch(e){}
+}
+function dur(){const s=Math.max(0,Math.floor((Date.now()-(S.call.start||Date.now()))/1000));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")}
+function viewVoice(){
+  const c=S.call; let inner;
+  if(c.state==="idle") inner=el("div",{class:"lock",style:"background:linear-gradient(160deg,#1F1A3D 0%,#3B2A8F 55%,#6B4EF0 100%)"},statusBar(true),el("div",{class:"date"},new Date().toLocaleDateString(loc(),{weekday:"long",month:"long",day:"numeric"})),el("div",{class:"clock"},clockNow()),el("div",{class:"lockhint"},t("lede2")));
+  else if(c.state==="ringing") inner=callScreen(t("calling"));
+  else {
+    const caps=el("div",{class:"caps"},c.lines.map(l=>el("div",{class:"cap"+(l.who==="ai"?"":" me")},el("small",{},l.who==="ai"?"AIK":t("you")),l.text)),busy&&c.state==="live"?el("div",{class:"cap"},el("small",{},"AIK"),"…"):null);
+    inner=callScreen(c.state==="ended"?t("callEnded"):dur(),{caps,live:c.state==="live",onEnd:endCall});
+  }
+  const phone=iphone(inner,{dark:true});
+  let actions;
+  if(c.state==="live"){
+    const inp=el("input",{type:"text",id:"sayIn",placeholder:t("sayPh"),autocomplete:"off",disabled:busy});
+    const go=()=>{const v=inp.value.trim();if(v){inp.value="";callerSays(v)}}; inp.onkeydown=e=>{if(e.key==="Enter")go()};
+    actions=el("div",{class:"actions"},el("div",{class:"trylbl"},t("speak")),el("div",{class:"saybox"},inp,el("button",{type:"button",disabled:busy,onclick:go},t("send"))),el("div",{class:"chips"},PRESETS[S.shop.preset].chips.map(x=>el("button",{type:"button",disabled:busy,onclick:()=>callerSays(x)},x))),lastErr?el("div",{class:"err"},lastErr):null);
+  } else actions=el("div",{class:"actions"},el("button",{type:"button",class:"bigbtn green",disabled:c.state==="ringing",onclick:startCall},svg(IC.phone,18),c.state==="ended"?t("callAgain"):t("startCall")));
+  return stage([el("div",{class:"coltitle"},t("custPhone")),phone,actions],[el("div",{class:"coltitle"},t("ownerView")),dashboard()]);
+}
+function startCall(){
+  ac(); try{speechSynthesis.cancel()}catch(e){}
+  S.call={state:"ringing",lines:[],start:0}; save(); render(); sfx.ring();
+  setTimeout(()=>{
+    S.call.state="live"; S.call.start=Date.now(); S.stats.convos++;
+    S.call.lines.push({who:"ai",text:`Thanks for calling ${S.shop.name}! This is the automated assistant. How can I help you? Para español, solo hable en español.`});
+    save(); render();
+    speak(`Thanks for calling ${S.shop.name}! This is the automated assistant. How can I help you?`,"en"); speak("Para español, solo hable en español.","es");
+    clearInterval(callTimer); callTimer=setInterval(()=>{const d=document.getElementById("cdur"); if(d&&S.call.state==="live") d.textContent=dur(); else if(S.call.state!=="live") clearInterval(callTimer)},1000);
+  },2200);
+}
+async function callerSays(text){
+  if(busy) return; lastErr="";
+  S.call.lines.push({who:"me",text}); busy=true; save(); render();
+  const convo=S.call.lines.map(l=>({who:l.who==="ai"?"shop":"cust",text:l.text}));
+  let r=null;
+  if(sample&&aiState==="live"){
+    try{ r=await askAI("voice",convo); }
+    catch(e){ if(HIDE.includes(e?.code)){aiState="off";r=fallback(convo);}
+      else { busy=false; lastErr=e?.code==="rate_limited"?t("errRate"):t("errGen"); S.call.lines.pop(); save(); render(); return; } }
+  } else { await new Promise(res=>setTimeout(res,700)); r=fallback(convo); }
+  const out=applyResult(r,"voice");
+  if(out.reply){ S.call.lines.push({who:"ai",text:out.reply}); try{speechSynthesis.cancel()}catch(e){} speak(out.reply,out.lang); }
+  if(out.booked) setTimeout(()=>sfx.ding(),300);
+  busy=false; save(); render(); document.getElementById("sayIn")?.focus();
+}
+function endCall(){ try{speechSynthesis.cancel()}catch(e){} clearInterval(callTimer); const d=dur(); S.call.state="ended"; addNote("info",(S.lang==="es"?`AIK contestó una llamada de (929) 555-0177 (${d}).`:`AIK answered a call from (929) 555-0177 (${d}).`)); save(); render(); }
+
+/* lock screen phone for reviews / follow-ups / report */
+function lockPhone(notes,hint){
+  const inner=el("div",{class:"lock"},statusBar(true),el("div",{class:"date"},new Date().toLocaleDateString(loc(),{weekday:"long",month:"long",day:"numeric"})),el("div",{class:"clock"},clockNow()),
+    notes.length?el("div",{class:"stack"},notes.map((n,i)=>{const b=bannerEl(n.app||"",n.title,n.body,n.at);if(i===0&&n.fresh)b.classList.add("newest");return b})):el("div",{class:"lockhint"},hint));
+  return iphone(inner,{dark:true});
+}
+
+/* tab 3: reviews */
+let revNotes=[];
+function viewReviews(){
+  const list=S.bookings.slice().sort((a,b)=>(a.date+a.time).localeCompare(b.date+b.time));
+  const panel=el("div",{class:"sect"},el("h4",{},el("span",{},t("apptList")),el("span",{class:"r"},`${t("reviewsSent")}: ${S.stats.reviews}`)),
+    list.length?el("div",{class:"list"},list.map(b=>el("div",{class:"item"},el("div",{style:"min-width:0"},el("b",{},`${b.name} · ${b.service}`,b.ex?el("span",{class:"extag"},t("example")):null),el("span",{class:"sub"},`${dLabel(b.date)} ${tLabel(b.time)} · ${b.lang==="es"?"Español":"English"}`)),
+      el("div",{class:"rowbtns"},b.reviewSent?el("span",{class:"status-chip st-sent"},t("reviewSent")):el("button",{type:"button",class:"smallbtn pri",disabled:busy,onclick:()=>sendReview(b)},t("markDone")))))):el("p",{class:"muted"},t("noAppts")));
+  return stage([el("div",{class:"coltitle"},t("custPhone")),lockPhone(revNotes,t("lockHint"))],[el("div",{class:"coltitle"},t("ownerView")),dashboard(panel)]);
+}
+function slug(){return (S.shop.name||"shop").toLowerCase().replace(/[^a-z0-9]+/g,"").slice(0,12)}
+async function sendReview(b){
+  ac(); busy=true; render();
+  const link=`g.page/r/${slug()}/review`;
+  const fb=b.lang==="es"?`¡Gracias por venir a ${S.shop.name}, ${b.name}! Si le gustó su ${b.service.toLowerCase()}, ¿nos deja una reseña rápida en Google? Nos ayuda muchísimo: ${link}`:`Thanks for coming in to ${S.shop.name}, ${b.name}! If you liked your ${b.service.toLowerCase()}, would you leave us a quick Google review? It really helps a small shop: ${link}`;
+  const msg=(await aiText(`Write one short, warm text message (max 2 sentences, no emojis) from ${S.shop.name}, a ${S.shop.type} in ${S.shop.hood}, Brooklyn, asking ${b.name} for a Google review after their ${b.service} today. Write it in ${b.lang==="es"?"Spanish":"English"}. End with this link exactly: ${link} . Reply with only the message.`))||fb;
+  b.done=true; b.reviewSent=true; S.stats.reviews++;
+  revNotes.forEach(n=>n.fresh=false); revNotes.unshift({title:S.shop.name,body:msg,at:t("now"),fresh:true});
+  addNote("info",(S.lang==="es"?`Pedido de reseña enviado a ${b.name}.`:`Review request sent to ${b.name}.`));
+  busy=false; sfx.recv(); save(); render();
+}
+
+/* tab 4: quotes & payments */
+let moneyNotes=[];
+function viewMoney(){
+  const row=it=>el("div",{class:"item"},el("div",{style:"min-width:0"},el("b",{},`${it.name} · ${money(it.amt)}`,el("span",{class:"extag"},t("example")),el("span",{class:"status-chip "+(it.st==="paid"?"st-paid":it.st==="sent"?"st-sent":"st-open")},it.st==="paid"?t("paidQ"):it.st==="sent"?t("sentNow"):it.kind==="quote"?t("openQ"):t("dueQ"))),
+      el("span",{class:"sub"},`${it.what} · ${it.kind==="quote"?t("sentAgo"):t("dueAgo")} ${it.days} ${t("daysAgo")} · ${it.lang==="es"?"Español":"English"}`)),
+    el("div",{class:"rowbtns"},it.st!=="paid"?el("button",{type:"button",class:"smallbtn pri",disabled:busy,onclick:()=>followUp(it)},t("followUp")):null,
+      it.kind==="invoice"&&it.st!=="paid"?el("button",{type:"button",class:"smallbtn",onclick:()=>{it.st="paid";addNote("info",(S.lang==="es"?`${it.name} pagó ${money(it.amt)}.`:`${it.name} paid ${money(it.amt)}.`));toast((S.lang==="es"?"Pago recibido: ":"Payment received: ")+`${it.name} · ${money(it.amt)}`);ac();sfx.ding();save();render()}},t("markPaid")):null));
+  const extra=el("div",{style:"display:grid;gap:16px"},el("div",{class:"sect"},el("h4",{},t("quotes")),el("div",{class:"list"},S.items.filter(i=>i.kind==="quote").map(row))),el("div",{class:"sect"},el("h4",{},t("invoices")),el("div",{class:"list"},S.items.filter(i=>i.kind==="invoice").map(row))));
+  return stage([el("div",{class:"coltitle"},t("custPhone")),lockPhone(moneyNotes,t("lockHint"))],[el("div",{class:"coltitle"},t("ownerView")),dashboard(extra)]);
+}
+async function followUp(it){
+  ac(); busy=true; render();
+  const es=it.lang==="es", fn=it.name.split(" ")[0];
+  const fb= it.kind==="quote"
+    ? (es?`Hola ${fn}, le escribe ${S.shop.name}. ¿Pudo revisar la cotización de ${money(it.amt)} para "${it.what}"? Con gusto le contestamos preguntas o lo agendamos esta semana.`:`Hi ${fn}, it's ${S.shop.name}. Did you get a chance to look at the ${money(it.amt)} quote for "${it.what}"? Happy to answer questions or get you on the schedule this week.`)
+    : (es?`Hola ${fn}, un recordatorio amable de ${S.shop.name}: queda pendiente ${money(it.amt)} por "${it.what}". Puede pagar con Zelle, tarjeta o efectivo. ¡Gracias!`:`Hi ${fn}, friendly reminder from ${S.shop.name}: ${money(it.amt)} is still open for "${it.what}". You can pay by Zelle, card or cash. Thank you!`);
+  const msg=(await aiText(`Write one short, friendly text message (max 3 sentences, no emojis) from ${S.shop.name}, a ${S.shop.type} in ${S.shop.hood}, Brooklyn, to ${fn}. ${it.kind==="quote"?`Follow up on a quote sent ${it.days} days ago: ${money(it.amt)} for "${it.what}". Invite questions and offer to schedule. No pressure, no discounts.`:`Remind them about an unpaid invoice due ${it.days} days ago: ${money(it.amt)} for "${it.what}". Be polite and mention they can pay by Zelle, card or cash.`} Write it in ${es?"Spanish":"English"}. Reply with only the message.`))||fb;
+  it.st="sent"; S.stats.followups++;
+  moneyNotes.forEach(n=>n.fresh=false); moneyNotes.unshift({title:S.shop.name,body:msg,at:t("now"),fresh:true});
+  addNote("info",(S.lang==="es"?`Seguimiento enviado a ${it.name} (${money(it.amt)}).`:`Follow-up sent to ${it.name} (${money(it.amt)}).`));
+  busy=false; sfx.recv(); save(); render();
+}
+
+/* tab 5: weekly report */
+function viewReport(){
+  const notes=S.report?[{app:"aik",title:"AIK",body:S.report,at:t("now"),fresh:true}]:[];
+  const extra=el("div",{class:"sect",style:"display:grid;gap:10px"},el("button",{type:"button",class:"bigbtn violet",disabled:busy,onclick:writeReport},busy?"…":t("writeReport")),S.report?el("div",{class:"report"},S.report):el("p",{class:"muted"},t("reportPh")));
+  return stage([el("div",{class:"coltitle"},t("ownerPhone")),lockPhone(notes,t("reportPh"))],[el("div",{class:"coltitle"},t("ownerView")),dashboard(extra)]);
+}
+async function writeReport(){
+  ac(); busy=true; render();
+  const live=S.bookings.filter(b=>!b.ex); const rev=live.reduce((a,b)=>a+b.price,0);
+  const facts=`Missed calls caught and texted back: ${S.stats.missed}. Conversations handled: ${S.stats.convos}. New appointments booked by AIK: ${live.length} (${live.map(b=>`${b.name} ${b.service} ${b.date} ${b.time}`).join("; ")||"none"}). Booked revenue: ${money(rev)}. Handed to owner: ${S.stats.handoffs}. Review requests sent: ${S.stats.reviews}. Quote/payment follow-ups sent: ${S.stats.followups}. Open quotes: ${S.items.filter(i=>i.kind==="quote"&&i.st!=="paid").map(i=>`${i.name} ${money(i.amt)}`).join(", ")}. Unpaid invoices: ${S.items.filter(i=>i.kind==="invoice"&&i.st!=="paid").map(i=>`${i.name} ${money(i.amt)}`).join(", ")||"none"}.`;
+  const n=(x,a,b)=>`${x} ${x===1?a:b}`;
+  const fb=S.lang==="es"
+    ?`Su semana en ${S.shop.name}:\n• ${S.stats.missed} llamadas perdidas recibieron texto en segundos\n• ${live.length} citas nuevas agendadas por AIK (${money(rev)})\n• ${S.stats.reviews} pedidos de reseña enviados\n• ${S.stats.followups} seguimientos de cotizaciones y pagos\n• ${S.stats.handoffs} conversaciones pasadas a usted\nEsta semana: revise las cotizaciones abiertas.`
+    :`Your week at ${S.shop.name}:\n• ${n(S.stats.missed,"missed call","missed calls")} got a text back in seconds\n• ${n(live.length,"new appointment","new appointments")} booked by AIK (${money(rev)})\n• ${n(S.stats.reviews,"review request","review requests")} sent\n• ${n(S.stats.followups,"quote or payment follow-up","quote and payment follow-ups")} sent\n• ${n(S.stats.handoffs,"conversation","conversations")} handed to you\nThis week: check in on your open quotes.`;
+  S.report=(await aiText(`Write the weekly text-message report AIK sends to the owner of ${S.shop.name}, a ${S.shop.type} in Brooklyn. Use only these facts:\n${facts}\nFormat: a one-line greeting, 4–6 short bullet lines starting with "• ", and one line suggesting the single most useful thing to do this week. Plain text, no markdown headers, no emojis. Write it in ${S.lang==="es"?"Spanish":"English"}. Reply with only the report.`))||fb;
+  busy=false; sfx.recv(); save(); render();
+}
+
+/* setup form */
+const dn={en:["Su","Mo","Tu","We","Th","Fr","Sa"],es:["Do","Lu","Ma","Mi","Ju","Vi","Sá"]};
+function fillSetup(){
+  document.getElementById("preset").value=S.shop.preset;
+  document.getElementById("sName").value=S.shop.name;
+  document.getElementById("sHood").value=S.shop.hood;
+  document.getElementById("sOpen").value=S.shop.open;
+  document.getElementById("sClose").value=S.shop.close;
+  document.getElementById("sServices").value=S.shop.services;
+  document.getElementById("sRules").value=S.shop.rules;
+  renderDays();
+}
+function renderDays(){document.getElementById("sDays").replaceChildren(...[1,2,3,4,5,6,0].map(d=>el("button",{type:"button","aria-pressed":S.shop.days.includes(d)?"true":"false",onclick:()=>{S.shop.days=S.shop.days.includes(d)?S.shop.days.filter(x=>x!==d):[...S.shop.days,d];save();renderDays();render()}},dn[S.lang][d])))}
+document.getElementById("preset").onchange=e=>{S=freshState(e.target.value,S.lang,S.sound);revNotes=[];moneyNotes=[];bannerNow=null;save();fillSetup();render()};
+[["sName","name"],["sHood","hood"],["sOpen","open"],["sClose","close"],["sServices","services"],["sRules","rules"]].forEach(([id,k])=>{
+  document.getElementById(id).addEventListener("input",e=>{S.shop[k]=e.target.value;save();if(k==="name")document.getElementById("shopTitle").textContent=S.shop.name;});
+  document.getElementById(id).addEventListener("change",()=>render());
+});
+document.getElementById("lnEn").onclick=()=>{S.lang="en";save();renderDays();render()};
+document.getElementById("lnEs").onclick=()=>{S.lang="es";save();renderDays();render()};
+document.getElementById("sndBtn").onclick=()=>{S.sound=!S.sound;if(!S.sound){try{speechSynthesis.cancel()}catch(e){}}save();render();if(S.sound)sfx.recv()};
+document.getElementById("resetBtn").onclick=()=>{try{speechSynthesis.cancel()}catch(e){};clearInterval(callTimer);S=freshState(S.shop.preset,S.lang,S.sound);revNotes=[];moneyNotes=[];bannerNow=null;toastMsg=null;busy=false;lastErr="";save();fillSetup();render()};
+setInterval(()=>{document.querySelectorAll(".status>span:first-child").forEach(s=>s.textContent=clockNow());document.querySelectorAll(".lock .clock").forEach(s=>s.textContent=clockNow())},20000);
+fillSetup(); render();
+(async()=>{try{ sample = window.claude ? await window.claude.use("sample") : null; }catch(e){sample=null}
+  aiState = sample ? "live" : "off"; render(); })();
+</script>
+
+</body></html>

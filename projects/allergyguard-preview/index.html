@@ -1,0 +1,377 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AllergyGuard preview</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--y:#FFD100;--cream:#FFFBEA;--line:#F1D774;--blue:#0072CE;--navy:#0B3B8C;--ink:#1B2A4A;--muted:#5B6B8C;--or:#F26522;--dor:#C2410C;--okg:#0B7A3B;--okb:#E3F6EA;--wt:#9A4A00;--wb:#FFE8D2;--page:#F4F1E8}
+*{box-sizing:border-box}
+body{margin:0;font-family:Inter,-apple-system,system-ui,sans-serif;background:var(--page);color:var(--ink);-webkit-font-smoothing:antialiased}
+button{font:inherit;cursor:pointer;border:0;background:none;color:inherit}
+input[type=range]{width:100%;accent-color:var(--blue)}
+.wrap{max-width:1180px;margin:0 auto;padding:24px 16px 48px}
+header.top{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--y);display:flex;align-items:center;justify-content:center}
+h1{font-size:22px;margin:0;color:var(--navy)}
+.sub{color:var(--muted);font-size:14px;margin:0 0 20px}
+.stage{display:grid;grid-template-columns:auto auto 1fr;gap:28px;align-items:start}
+@media(max-width:1000px){.stage{grid-template-columns:1fr}.devices{justify-content:center}}
+.devices{display:contents}
+@media(max-width:1000px){.devices{display:flex;flex-wrap:wrap;gap:24px}}
+.phone{width:340px;height:700px;border-radius:52px;background:#111;padding:12px;position:relative;flex:none}
+.screen{width:100%;height:100%;border-radius:42px;background:var(--cream);overflow:hidden;position:relative;display:flex;flex-direction:column}
+.notch{position:absolute;top:10px;left:50%;transform:translateX(-50%);width:110px;height:30px;background:#111;border-radius:20px;z-index:20}
+.status{height:44px;flex:none;display:flex;justify-content:space-between;align-items:flex-end;padding:0 26px 4px;font-size:13px;font-weight:600;position:relative;z-index:5}
+.scroll{flex:1;overflow-y:auto;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+.hdr{background:var(--y);color:var(--navy);padding:6px 18px 50px;margin-top:-44px;padding-top:50px}
+.card{background:#fff;border:0.5px solid var(--line);border-radius:20px;padding:14px 16px;margin:0 14px}
+.pill{display:flex;align-items:center;gap:10px;width:calc(100% - 28px);margin:10px 14px 0;padding:13px 15px;border-radius:16px;font-weight:600;font-size:14px;text-align:left}
+.pill.blue{background:var(--blue);color:#fff}.pill.white{background:#fff;color:var(--navy);border:0.5px solid var(--line)}.pill.orange{background:var(--or);color:#fff}
+.pill .r{margin-left:auto;font-weight:400;font-size:12px;opacity:.85}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin:12px 14px 0}
+.tile{background:#fff;border:0.5px solid var(--line);border-radius:16px;padding:10px 12px}
+.tile small{display:block;font-size:11px;color:var(--muted)}.tile b{font-size:22px;color:var(--navy);font-weight:600}.tile span{font-size:11px;color:var(--muted)}
+.chip{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:999px;font-weight:600;font-size:13px}
+.dot{display:flex;gap:8px;align-items:baseline;font-size:12.5px;margin-top:6px}.dot i{width:6px;height:6px;border-radius:50%;flex:none;transform:translateY(-1px)}
+.tip{font-size:11.5px;color:var(--muted);margin-top:5px}
+.banner{position:absolute;left:10px;right:10px;top:-120px;background:rgba(255,255,255,.97);border-radius:20px;padding:11px 13px;z-index:30;transition:top .35s cubic-bezier(.2,.9,.3,1.2);box-shadow:0 8px 28px rgba(0,0,0,.18);cursor:pointer}
+.banner.show{top:50px}
+.banner .app{display:flex;align-items:center;gap:7px;font-size:11px;color:var(--muted);letter-spacing:.02em}
+.banner .ic{width:20px;height:20px;border-radius:6px;background:var(--y);display:flex;align-items:center;justify-content:center}
+.sheet{position:absolute;inset:0;background:var(--cream);z-index:15;display:flex;flex-direction:column;transform:translateY(100%);transition:transform .3s ease}
+.sheet.show{transform:none}
+.navbar{background:var(--y);color:var(--navy);padding:50px 18px 14px;flex:none}
+.navbar .row{display:flex;justify-content:space-between;font-size:15px}
+.navbar h2{margin:8px 0 0;font-size:24px}
+.lrow{display:flex;justify-content:space-between;align-items:center;padding:12px 0;border-bottom:0.5px solid var(--line);font-size:14px;width:100%;text-align:left}
+.sect{font-size:12px;font-weight:600;margin:16px 0 2px}
+.emer{position:absolute;inset:0;background:var(--or);color:#fff;z-index:25;padding:56px 20px 24px;display:none;flex-direction:column;gap:12px;overflow-y:auto}
+.emer.show{display:flex}
+.field{width:100%;padding:11px 12px;border-radius:12px;border:0.5px solid var(--line);background:#fff;font:inherit;font-size:14px;margin-top:8px;color:var(--ink)}
+.watch{width:210px;flex:none;margin-top:60px}
+.wcase{width:210px;height:252px;border-radius:56px;background:#111;padding:14px;position:relative}
+.wcase:after{content:"";position:absolute;right:-7px;top:62px;width:9px;height:38px;border-radius:4px;background:#2a2a2a}
+.wscreen{width:100%;height:100%;border-radius:44px;background:#000;color:#fff;overflow:hidden;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;padding:16px 12px;text-align:center;font-size:13px;overflow-y:auto;scrollbar-width:none}
+.wbtn{width:100%;border-radius:20px;padding:9px;font-weight:600;font-size:13px;margin-top:6px}
+.wlabel{font-size:12px;color:var(--muted);text-align:center;margin-top:10px}
+.panel{background:#fff;border-radius:20px;padding:18px 20px;border:1px solid #ECE6D3}
+.panel h3{font-size:15px;margin:0 0 4px;color:var(--navy)}
+.panel p{font-size:13px;color:var(--muted);margin:0 0 12px}
+.ctl{margin:14px 0}
+.ctl label{display:flex;justify-content:space-between;font-size:13px;font-weight:500;margin-bottom:6px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{padding:7px 11px;border-radius:999px;border:1px solid #E3DCC5;font-size:12.5px;background:#fff}
+.seg button.on{background:var(--navy);border-color:var(--navy);color:#fff}
+.score{display:flex;gap:10px;align-items:center;background:var(--cream);border-radius:14px;padding:10px 12px;font-size:13px;margin-top:8px}
+.log{font-size:12px;color:var(--muted);margin-top:8px;line-height:1.6;max-height:120px;overflow:auto}
+.hr{height:1px;background:#EEE8D6;margin:16px 0}
+.disc{font-size:12px;color:var(--muted);margin-top:14px;line-height:1.5}
+.allg{display:flex;flex-wrap:wrap;gap:7px;margin-top:6px}
+.allg button{padding:8px 12px;border-radius:999px;background:#fff;border:0.5px solid var(--line);color:var(--navy);font-size:13px;font-weight:500}
+.allg button.on{background:var(--blue);color:#fff;border-color:var(--blue)}
+.prog{display:flex;gap:6px;padding:52px 22px 0}.prog i{flex:1;height:4px;border-radius:2px;background:var(--line)}.prog i.on{background:var(--blue)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0B3B8C" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M12 8v8M8 12h8"/></svg></div>
+    <h1>AllergyGuard preview</h1>
+  </header>
+  <p class="sub">A working preview of the iPhone and Apple Watch app. It runs the same alert and daily-outlook rules as the Swift code. Use the simulator to change your vitals and see how the app responds.</p>
+
+  <div class="stage">
+    <div class="devices">
+      <div class="phone"><div class="screen" id="phone">
+        <div class="notch"></div>
+        <div class="status"><span id="clock">7:42</span><span>●●● 100%</span></div>
+        <div class="banner" id="banner" onclick="bannerTap()"></div>
+        <div class="scroll" id="main"></div>
+        <div class="sheet" id="sheet"></div>
+        <div class="emer" id="emer"></div>
+      </div></div>
+      <div class="watch"><div class="wcase"><div class="wscreen" id="wscreen"></div></div><div class="wlabel">Apple Watch</div></div>
+    </div>
+
+    <div class="panel">
+      <h3>Simulator</h3>
+      <p>Your resting heart rate is set to 65 bpm, and your heart rate 10 minutes ago was 68.</p>
+
+      <div class="ctl"><label>Heart rate now <span id="hrv">68 bpm</span></label>
+        <input type="range" id="hr" min="50" max="150" step="1" value="68" oninput="setHR(this.value)"></div>
+      <div class="ctl"><label>Blood oxygen <span id="o2v">98%</span></label>
+        <input type="range" id="o2" min="85" max="100" step="1" value="98" oninput="setO2(this.value)"></div>
+      <div class="ctl"><label>Activity</label>
+        <div class="seg" id="mv"><button class="on" onclick="setMove(false)">Sitting still</button><button onclick="setMove(true)">Walking or running</button></div></div>
+
+      <div class="ctl"><label>Quick scenarios</label>
+        <div class="seg">
+          <button onclick="scenario('calm')">Calm</button>
+          <button onclick="scenario('spike')">Spike after a meal</button>
+          <button onclick="scenario('o2')">Low oxygen</button>
+          <button onclick="scenario('gym')">Gym session</button>
+        </div></div>
+
+      <div class="score" id="score"></div>
+
+      <div class="hr"></div>
+      <h3>Last night's Health data</h3>
+      <p>This sets the morning outlook. On riskier days the app sends one notification and makes live alerts more sensitive.</p>
+      <div class="seg" id="od">
+        <button class="on" onclick="setDay('typical')">Normal night</button>
+        <button onclick="setDay('sleep')">Slept 4h 48m</button>
+        <button onclick="setDay('sick')">Getting sick</button>
+        <button onclick="setDay('drinks')">Drinks + ibuprofen</button>
+        <button onclick="setDay('period')">Period + low HRV</button>
+      </div>
+
+      <div class="hr"></div>
+      <div class="seg">
+        <button onclick="restart()">Restart first-time setup</button>
+        <button onclick="workoutAfterMeal()">Start a workout after eating</button>
+      </div>
+      <div class="log" id="log"></div>
+      <div class="disc">This is a preview. The real app reads live data from Apple Health and needs an iPhone and Apple Watch. AllergyGuard is an early-warning aid, not a medical device. Always carry your epinephrine.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+const BASE={rest:65,sd:4},PRIOR_HR=68;
+const TH={mild:15,strong:25,sig:3,rise:20,o2low:95,o2vlow:92,watch:2,emer:5};
+const SYM=[["throat","Throat feels tight",1],["breath","Trouble breathing",1],["wheeze","Wheezing or coughing",1],["swell","Swollen lips, tongue or face",1],["faint","Faint or dizzy",1],["hoarse","Hoarse voice / hard to swallow",1],
+["hives","Hives or rash",0],["itch","Itching",0],["flush","Flushed / warm skin",0],["nausea","Nausea",0],["cramps","Stomach cramps",0],["vomit","Vomiting",0],["doom","Feeling that something is very wrong",0]];
+const DAYS={
+ typical:{},
+ sleep:{f:[["sleep","Short sleep (4h 48m)"]]},
+ sick:{f:[["illness","Your body may be fighting something (wrist temp +0.7°C, resting HR +9)"]]},
+ drinks:{f:[["alcohol","Alcohol logged"],["nsaid","Ibuprofen/aspirin-type medicine taken"]]},
+ period:{f:[["stress","Low recovery (HRV 31 vs usual 54 ms)"],["menstruation","Period day"]]}
+};
+const st={onboard:0,onboarded:false,hr:68,o2:98,moving:false,exposure:null,symptoms:new Set(),day:'typical',extra:[],
+ level:0,reasons:[],emer:false,cd:60,sheet:null,allergens:new Set(['Peanuts']),contacts:[{n:'Mom',p:'+1 718 555 0134'}],monitoring:false};
+let cdTimer=null,bannerTimer=null,bannerAction=null,clockMin=7*60+42;
+
+const $=id=>document.getElementById(id);
+function log(t){const l=$('log');l.innerHTML=`<div>${fmtClock()} · ${t}</div>`+l.innerHTML;}
+function fmtClock(){const h=Math.floor(clockMin/60)%24,m=clockMin%60;return `${(h%12)||12}:${String(m).padStart(2,'0')}`}
+
+function outlook(){
+ const f=[...(DAYS[st.day].f||[])];
+ st.extra.forEach(e=>{if(!f.some(x=>x[0]===e[0]))f.push(e)});
+ const ill=f.some(x=>x[0]==='illness');
+ const lvl=!f.length?0:(f.length>=2||ill?2:1);
+ const kinds=new Set(f.map(x=>x[0]));
+ let tips=[];
+ if(lvl){tips=["Skip new or unfamiliar foods today and be extra careful eating out.","Avoid exercising within 4 hours after eating."];
+  if(kinds.has('nsaid')||kinds.has('alcohol'))tips.push("Don't stack cofactors: avoid combining alcohol, ibuprofen/aspirin and workouts.");
+  if(ill)tips.push("If you're getting sick, rest and keep meals to foods you know.");
+  tips.push("Keep your epinephrine on you.");}
+ return {lvl,f,tips,title:["Typical day","Take a little extra care","Not a great day for risks"][lvl]};
+}
+
+function assess(){
+ let score=0,r=[];
+ const strong=[...st.symptoms].filter(k=>SYM.find(s=>s[0]===k)[2]);
+ if(strong.length) return {lvl:2,score:TH.emer,r:["Serious symptom reported: "+strong.map(k=>SYM.find(s=>s[0]===k)[1].toLowerCase()).join(', ')]};
+ const weak=[...st.symptoms].filter(k=>!SYM.find(s=>s[0]===k)[2]);
+ if(weak.length){score+=2*weak.length;r.push("Symptoms: "+weak.map(k=>SYM.find(s=>s[0]===k)[1].toLowerCase()).join(', '))}
+ let v=0;
+ if(!st.moving){
+  const d=st.hr-BASE.rest,sd=Math.max(TH.strong,TH.sig*BASE.sd);
+  if(d>=sd){v+=2;r.push(`Heart rate ${st.hr} bpm, ${d} above your resting ${BASE.rest} while still`)}
+  else if(d>=TH.mild){v+=1;r.push(`Heart rate ${st.hr} bpm, ${d} above resting while still`)}
+  if(st.hr-PRIOR_HR>=TH.rise){v+=1;r.push(`Heart rate jumped ${st.hr-PRIOR_HR} bpm in 10 min`)}
+ }
+ if(st.o2<TH.o2vlow){v+=3;r.push(`Blood oxygen ${st.o2}%`)}else if(st.o2<TH.o2low){v+=2;r.push(`Blood oxygen ${st.o2}%`)}
+ score+=v;
+ if(v>0&&st.exposure!==null){score+=1;r.push(`Within ${Math.max(1,clockMin-st.exposure)} min of a possible exposure`)}
+ if(v>0&&outlook().lvl===2){score+=1;r.push("Cofactors today make reactions more likely")}
+ return {lvl:score>=TH.emer?2:score>=TH.watch?1:0,score,r};
+}
+
+function evaluate(){
+ const a=assess(),prev=st.level;
+ st.level=a.lvl;st.reasons=a.r;
+ $('score').innerHTML=`<b style="font-size:22px;color:var(--navy)">${a.score}</b><div>Alert score · <b style="color:${['var(--okg)','var(--wt)','var(--dor)'][a.lvl]}">${['Normal','Watch: asks how you feel','Emergency'][a.lvl]}</b><div style="font-size:11.5px;color:var(--muted)">2 or more asks how you feel · 5 or more is an emergency</div></div>`;
+ if(st.onboarded){
+  if(a.lvl===1&&prev<1){notify("How do you feel?",a.r[0],()=>openSheet('check'));log('Watch-level alert sent')}
+  if(a.lvl===2&&!st.emer){triggerEmergency();log('Emergency triggered')}
+ }
+ render();
+}
+
+function notify(title,body,action){
+ const b=$('banner');
+ b.innerHTML=`<div class="app"><span class="ic"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#0B3B8C" stroke-width="2.5"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg></span>ALLERGYGUARD · now</div><div style="font-weight:600;font-size:14px;margin-top:5px">${title}</div><div style="font-size:13px;color:#3A4F7A;margin-top:1px">${body}</div>`;
+ bannerAction=action;b.classList.add('show');clearTimeout(bannerTimer);bannerTimer=setTimeout(()=>b.classList.remove('show'),6000);
+}
+function bannerTap(){$('banner').classList.remove('show');if(bannerAction)bannerAction();}
+
+function triggerEmergency(){
+ st.emer=true;st.cd=60;clearInterval(cdTimer);
+ cdTimer=setInterval(()=>{st.cd=Math.max(0,st.cd-1);const c=$('cd');if(c)c.textContent=st.cd>0?`Alerting contacts automatically in ${st.cd}s`:`Text sent to ${st.contacts.map(c=>c.n).join(', ')||'your contacts'} with your location`;if(st.cd===0){clearInterval(cdTimer);log('Emergency contacts texted')}},1000);
+ closeSheet();renderEmer();
+}
+function imOK(){st.emer=false;clearInterval(cdTimer);st.symptoms.clear();scenario('calm',true);log('Marked as false alarm')}
+
+/* ---------- PHONE SCREENS ---------- */
+const ic={
+ shield:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>',
+ gear:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>',
+ fork:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M7 2v8a2 2 0 0 0 4 0V2M9 10v12M17 2c-2 2-2 6 0 8v12"/></svg>',
+ msg:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v4M12 14h.01"/></svg>',
+ pill:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="8" width="20" height="8" rx="4" transform="rotate(-35 12 12)"/><path d="M9 6.5l6 11"/></svg>',
+ glass:'<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 22h8M12 15v7M6 2h12l-1 7a5 5 0 0 1-10 0z"/></svg>',
+ bell:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>',
+ sun:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>',
+ alert:'<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 8v4M12 16h.01"/></svg>',
+ phone:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"/></svg>',
+ syringe:'<svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 2l4 4M17 7l3-3M19 9l-8.7 8.7a2 2 0 0 1-2.8 0l-1.2-1.2a2 2 0 0 1 0-2.8L15 5M9 11l4 4M5 19l-3 3M14 4l6 6"/></svg>',
+ check:'<svg width="22" height="22" viewBox="0 0 24 24" fill="currentColor"><circle cx="12" cy="12" r="11"/><path d="M7 12.5l3 3 7-7" stroke="#fff" stroke-width="2.4" fill="none"/></svg>',
+ circ:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="10.5"/></svg>',
+ heart:'<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><path d="M12 21s-8-5.3-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.7-8 11-8 11z"/></svg>'
+};
+
+function home(){
+ const o=outlook();
+ const S=[["All normal",'var(--okg)','var(--okb)'],["Keep an eye on it",'var(--wt)','var(--wb)'],["Possible reaction",'#fff','var(--or)']][st.level];
+ const oac=o.lvl?'var(--or)':'var(--blue)';
+ return `<div class="hdr"><div style="display:flex;justify-content:space-between;align-items:center"><div style="display:flex;align-items:center;gap:9px"><div style="width:32px;height:32px;border-radius:9px;background:var(--blue);color:#fff;display:flex;align-items:center;justify-content:center">${ic.shield}</div><b style="font-size:21px">AllergyGuard</b></div><button onclick="openSheet('settings')" aria-label="Settings">${ic.gear}</button></div>
+ <div style="font-size:12px;margin-top:8px;opacity:.8">Watch connected · ${st.exposure!==null?'Monitoring closely':'Passive mode'}</div></div>
+ <div class="card" style="margin-top:-34px"><span class="chip" style="background:${S[2]};color:${S[1]}">${S[0]}</span>
+ ${st.reasons.length?st.reasons.map(x=>`<div style="font-size:12.5px;margin-top:6px">${x}</div>`).join(''):'<div style="font-size:12.5px;color:var(--muted);margin-top:6px">Vitals match your normal</div>'}</div>
+ ${st.level===1?`<button class="pill orange" onclick="openSheet('check')">${ic.bell}How do you feel? Check now</button>`:''}
+ <div class="card" style="margin-top:10px;background:${o.lvl?'var(--wb)':'#fff'}"><div style="display:flex;gap:8px;align-items:center;font-weight:600;color:var(--navy);font-size:14px"><span style="color:${oac}">${o.lvl?ic.alert:ic.sun}</span>Today: ${o.title}</div>
+ ${o.f.length?o.f.map(x=>`<div class="dot"><i style="background:${oac}"></i><span>${x[1]}</span></div>`).join(''):'<div class="tip">No cofactors spotted in your Health data.</div>'}
+ ${o.tips.map(t=>`<div class="tip">${t}</div>`).join('')}</div>
+ <div class="grid2"><div class="tile"><small>Heart rate</small><b>${st.hr}</b> <span>bpm</span></div><div class="tile"><small>Blood oxygen</small><b>${st.o2}</b><span>%</span></div><div class="tile"><small>Your resting</small><b>65</b> <span>bpm</span></div><div class="tile"><small>Moving</small><b>${st.moving?'Yes':'No'}</b></div></div>
+ <button class="pill blue" onclick="ate()">${ic.fork}I just ate${st.exposure!==null?`<span class="r">since ${fmtAt(st.exposure)}</span>`:''}</button>
+ <button class="pill white" onclick="openSheet('check')">${ic.msg}I don't feel right</button>
+ <div style="display:flex;gap:9px;margin:10px 14px 0"><button class="pill white" style="margin:0;width:50%;font-size:12.5px" onclick="logCof('nsaid','Ibuprofen/aspirin-type medicine taken')">${ic.pill}Took ibuprofen</button><button class="pill white" style="margin:0;width:50%;font-size:12.5px" onclick="logCof('alcohol','Alcohol logged')">${ic.glass}Had a drink</button></div>
+ <div style="font-size:11px;color:var(--muted);margin:14px 20px 22px;line-height:1.5">Early-warning aid, not a medical device. It can miss reactions. Always carry your epinephrine.</div>`;
+}
+function fmtAt(m){const h=Math.floor(m/60)%24;return `${(h%12)||12}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`}
+
+function checkSheet(){
+ const row=s=>{const on=st.symptoms.has(s[0]);return `<button class="lrow" onclick="toggleSym('${s[0]}')"><span>${s[1]}</span><span style="color:${on?(s[2]?'var(--or)':'var(--blue)'):'var(--line)'}">${on?ic.check:ic.circ}</span></button>`};
+ return `<div class="navbar"><div class="row"><button onclick="st.symptoms.clear();closeSheet()">I'm fine</button><button style="font-weight:700" onclick="submitSym()">Submit</button></div><h2>How do you feel?</h2></div>
+ <div class="scroll" style="padding:0 18px 20px"><div class="sect" style="color:var(--dor)">Serious, any one means act now</div>${SYM.filter(s=>s[2]).map(row).join('')}
+ <div class="sect" style="color:var(--muted)">Other signs</div>${SYM.filter(s=>!s[2]).map(row).join('')}</div>`;
+}
+function settingsSheet(){
+ return `<div class="navbar"><div class="row"><span></span><button style="font-weight:700" onclick="closeSheet()">Done</button></div><h2>Settings</h2></div>
+ <div class="scroll" style="padding:0 18px 20px">
+ <div class="sect" style="color:var(--muted)">My allergens</div>${[...st.allergens].map(a=>`<div class="lrow"><span>${a}</span></div>`).join('')||'<div class="tip">None added</div>'}
+ <div class="sect" style="color:var(--muted)">Emergency contacts</div>${st.contacts.map(c=>`<div class="lrow"><span>${c.n}</span><span style="color:var(--muted)">${c.p}</span></div>`).join('')}
+ <div class="sect" style="color:var(--muted)">Sensitivity</div>
+ <div class="lrow"><span>Mild heart-rate rise</span><span style="color:var(--muted)">+15 bpm</span></div>
+ <div class="lrow"><span>Strong heart-rate rise</span><span style="color:var(--muted)">+25 bpm</span></div>
+ <div class="lrow"><span>Low oxygen below</span><span style="color:var(--muted)">95%</span></div>
+ <div class="lrow"><span>Exposure window</span><span style="color:var(--muted)">120 min</span></div>
+ <div class="lrow"><span>Contact countdown</span><span style="color:var(--muted)">60 s</span></div>
+ <div class="sect" style="color:var(--muted)">Automatic texts</div>
+ <div class="lrow"><span>Relay</span><span style="color:var(--muted)">Not set (one-tap Messages)</span></div></div>`;
+}
+function renderEmer(){
+ const e=$('emer');
+ if(!st.emer){e.classList.remove('show');return}
+ e.innerHTML=`<div style="width:72px;height:72px;border-radius:50%;background:var(--y);color:var(--navy);display:flex;align-items:center;justify-content:center;margin:0 auto;flex:none">${ic.syringe}</div>
+ <div style="font-size:24px;font-weight:700;text-align:center">Use your epinephrine now</div>
+ <div style="background:var(--dor);border-radius:16px;padding:13px 14px;font-weight:500;line-height:1.8;font-size:14px">1. Blue to the sky, orange to the thigh<br>2. Call 911<br>3. Lie down, legs raised (sit up if breathing is hard)</div>
+ ${st.reasons.map(r=>`<div style="font-size:12px;color:#FFE8D2">${r}</div>`).join('')}
+ <button style="background:var(--y);color:var(--navy);border-radius:16px;padding:14px;font-weight:700;font-size:18px;display:flex;align-items:center;justify-content:center;gap:8px" onclick="log('Call 911 tapped (opens the phone dialer on iPhone)')">${ic.phone}Call 911</button>
+ <button style="background:var(--blue);color:#fff;border-radius:16px;padding:12px;font-weight:600;font-size:14px" onclick="log('Messages composer opened for emergency contacts')">Text my emergency contacts</button>
+ <div id="cd" style="font-size:12px;text-align:center;color:#FFE8D2">Alerting contacts automatically in ${st.cd}s</div>
+ <div style="flex:1"></div>
+ <button style="text-decoration:underline;font-size:14px" onclick="imOK()">False alarm, I'm OK</button>`;
+ e.classList.add('show');
+}
+
+const ONB=[
+ ["Meet AllergyGuard","Your Apple Watch watches for early signs of an allergic reaction, and the app warns you on days when reactions are more likely.",
+  ()=>`<div style="display:flex;flex-direction:column;gap:12px;margin-top:6px;font-size:14px"><div style="display:flex;gap:10px"><span style="color:var(--blue)">${ic.heart}</span>Live heart-rate and oxygen alerts after you eat</div><div style="display:flex;gap:10px"><span style="color:var(--blue)">${ic.sun}</span>A morning outlook based on sleep, illness and more</div><div style="display:flex;gap:10px"><span style="color:var(--blue)">${ic.phone}</span>One-tap 911 and automatic texts to your contacts</div></div><div class="tip" style="margin-top:14px">An early-warning aid, not a medical device. It can miss reactions, so always carry your epinephrine.</div>`,"Get started"],
+ ["Connect Health","AllergyGuard reads heart rate, blood oxygen, sleep, wrist temperature and a few other signals. Nothing leaves your phone except emergency texts.",()=>'',"Allow Health and alerts"],
+ ["What are you allergic to?","Used for reminders and to tag the meals you log.",
+  ()=>`<div class="allg">${["Peanuts","Tree nuts","Shellfish","Fish","Milk","Eggs","Wheat","Sesame","Soy","Bee stings","Penicillin"].map(a=>`<button class="${st.allergens.has(a)?'on':''}" onclick="togAll('${a}')">${a}</button>`).join('')}</div>`,"Continue"],
+ ["Who should we alert?","If you don't respond during an emergency, these people get a text with your location.",
+  ()=>`${st.contacts.map(c=>`<div class="field" style="display:flex;justify-content:space-between"><b>${c.n}</b><span style="color:var(--muted)">${c.p}</span></div>`).join('')}<input class="field" id="cn" placeholder="Name"><input class="field" id="cp" placeholder="Phone (+1…)"><button style="color:var(--blue);margin-top:10px;font-size:14px" onclick="addContact()">Add contact</button><div id="cerr" style="font-size:12px;color:var(--dor)"></div>`,"Finish"]
+];
+const ONB_IC=[ic.shield,ic.heart,ic.alert,ic.msg];
+function onboarding(){
+ const [t,b,extra,cta]=ONB[st.onboard];
+ return `<div class="prog">${[0,1,2,3].map(i=>`<i class="${i<=st.onboard?'on':''}"></i>`).join('')}</div>
+ <div style="padding:22px 24px"><div style="width:64px;height:64px;border-radius:18px;background:var(--y);color:var(--navy);display:flex;align-items:center;justify-content:center;transform:scale(1.3)">${ONB_IC[st.onboard]}</div>
+ <h2 style="font-size:28px;color:var(--navy);margin:20px 0 8px;line-height:1.15">${t}</h2><div style="font-size:14.5px;line-height:1.55">${b}</div>${extra()}
+ <button class="pill blue" style="margin:22px 0 0;width:100%;justify-content:center" onclick="nextOnb()">${cta}</button>
+ ${st.onboard===1?'<button style="display:block;margin:12px auto 0;color:var(--muted);font-size:14px" onclick="nextOnb()">Not now</button>':''}</div>`;
+}
+function nextOnb(){if(st.onboard<3){st.onboard++;if(st.onboard===2)log('Health and notification permissions granted');render()}else{st.onboarded=true;log('Setup finished');render();setTimeout(morningNotice,700)}}
+function togAll(a){st.allergens.has(a)?st.allergens.delete(a):st.allergens.add(a);render()}
+function addContact(){const n=$('cn').value.trim(),p=$('cp').value.trim();if(!n||!p){$('cerr').textContent='Enter a name and phone number first';return}st.contacts.push({n,p});render()}
+function restart(){st.onboard=0;st.onboarded=false;st.emer=false;clearInterval(cdTimer);closeSheet();render()}
+
+/* ---------- WATCH ---------- */
+function watch(){
+ const w=$('wscreen');
+ if(st.emer){w.style.background='var(--or)';w.innerHTML=`<div style="font-weight:700;font-size:15px;margin-top:8px">USE EPINEPHRINE</div><div style="font-size:12px;margin-top:2px">Then call 911</div><div style="font-size:30px;font-weight:700;margin-top:8px">${st.hr}<span style="font-size:11px"> bpm</span></div><button class="wbtn" style="background:var(--y);color:var(--navy)" onclick="imOK()">I'm OK</button>`;return}
+ w.style.background='#000';
+ const hrline=`<div style="color:var(--y);margin-top:4px"><span style="font-size:42px;font-weight:700;letter-spacing:-1px">${st.hr}</span><span style="font-size:11px"> bpm</span></div>`;
+ let mid='';
+ if(st.level===1)mid=`<div style="color:var(--or);font-weight:600;margin-top:2px">How do you feel?</div><button class="wbtn" style="background:var(--or);color:#fff" onclick="openSheet('check')">Check symptoms</button>`;
+ else if(st.monitoring)mid=`<div style="color:var(--y);font-size:12px">● Watching until ${fmtAt((st.exposure||clockMin)+120)}</div><button class="wbtn" style="background:#3a1d12;color:var(--or)" onclick="stopMon()">Stop</button>`;
+ else mid=`<button class="wbtn" style="background:var(--blue);color:#fff" onclick="ate()">I just ate</button>`;
+ w.innerHTML=`<div style="font-size:11px;color:#aaa;align-self:stretch;display:flex;justify-content:space-between;padding:0 6px"><span style="color:var(--y)">AllergyGuard</span><span>${fmtClock()}</span></div>${hrline}${mid}<button style="font-size:11px;color:#bbb;margin-top:8px" onclick="openSheet('check')">I don't feel right</button>`;
+}
+
+/* ---------- ACTIONS ---------- */
+function render(){
+ $('clock').textContent=fmtClock();
+ $('main').innerHTML=st.onboarded?home():onboarding();
+ if(st.sheet)$('sheet').innerHTML=st.sheet==='check'?checkSheet():settingsSheet();
+ renderEmer();watch();
+}
+function openSheet(k){if(!st.onboarded)return;st.sheet=k;$('sheet').innerHTML=k==='check'?checkSheet():settingsSheet();requestAnimationFrame(()=>$('sheet').classList.add('show'))}
+function closeSheet(){st.sheet=null;$('sheet').classList.remove('show')}
+function toggleSym(k){st.symptoms.has(k)?st.symptoms.delete(k):st.symptoms.add(k);$('sheet').innerHTML=checkSheet()}
+function submitSym(){log(st.symptoms.size?`Symptoms reported: ${st.symptoms.size}`:'No symptoms reported');closeSheet();evaluate()}
+function ate(){if(!st.onboarded)return;st.exposure=clockMin;st.monitoring=true;log('Logged "I just ate". Watch monitoring for 2 h');evaluate()}
+function stopMon(){st.monitoring=false;render()}
+function logCof(k,label){if(!st.extra.some(e=>e[0]===k))st.extra.push([k,label]);log(`Logged: ${label.toLowerCase()}`);evaluate()}
+function setHR(v){st.hr=+v;$('hrv').textContent=v+' bpm';clockMin+=1;evaluate()}
+function setO2(v){st.o2=+v;$('o2v').textContent=v+'%';evaluate()}
+function setMove(m){st.moving=m;[...$('mv').children].forEach((b,i)=>b.classList.toggle('on',i===(m?1:0)));evaluate()}
+function setUI(){$('hr').value=st.hr;$('hrv').textContent=st.hr+' bpm';$('o2').value=st.o2;$('o2v').textContent=st.o2+'%';[...$('mv').children].forEach((b,i)=>b.classList.toggle('on',i===(st.moving?1:0)))}
+function scenario(k,quiet){
+ if(k==='calm'){st.hr=68;st.o2=98;st.moving=false;st.symptoms.clear()}
+ if(k==='spike'){st.hr=98;st.o2=97;st.moving=false;if(st.onboarded&&st.exposure===null){st.exposure=clockMin-20;st.monitoring=true}}
+ if(k==='o2'){st.hr=76;st.o2=91;st.moving=false}
+ if(k==='gym'){st.hr=142;st.o2=97;st.moving=true}
+ setUI();if(!quiet)log(`Scenario: ${k}`);evaluate();
+}
+function setDay(k){
+ st.day=k;st.extra=[];
+ [...$('od').children].forEach(b=>b.classList.toggle('on',b.getAttribute('onclick').includes(`'${k}'`)));
+ evaluate();morningNotice();
+}
+function morningNotice(){
+ const o=outlook();
+ if(!st.onboarded)return;
+ if(o.lvl){notify(o.title,`${o.f.map(x=>x[1]).join(' · ')}. ${o.tips[0]}`,null);log(`Morning outlook sent: ${o.title}`)}
+ else log('Morning outlook: typical day, no notification');
+}
+function workoutAfterMeal(){
+ if(!st.onboarded)return;
+ if(st.exposure===null){st.exposure=clockMin-35;st.monitoring=true}
+ const mins=Math.max(1,clockMin-st.exposure);
+ notify("Workout soon after eating",`You logged food ${mins} min before this workout. Exercise within 4 hours of eating can trigger reactions. Take it easy and keep your epinephrine close.`,null);
+ log('Workout-after-meal warning sent');render();
+}
+evaluate();
+</script>
+</body>
+</html>
