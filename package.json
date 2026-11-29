@@ -1,0 +1,8 @@
+{
+  "name": "daily-dev",
+  "version": "1.0.0",
+  "description": "One small JavaScript/Node drill a day, with tests.",
+  "type": "module",
+  "scripts": { "test": "node --test" },
+  "license": "MIT"
+}
