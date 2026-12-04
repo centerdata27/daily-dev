@@ -9,6 +9,7 @@ One small JavaScript/Node.js drill every day — a real problem, a clean solutio
 
 | Date | Drill | Topic |
 |------|-------|-------|
+| 2026-12-04 | [Bracket Checker](drills/2026-12-04-bracket-checker) | Stacks |
 | 2026-12-03 | [Ticket Triage](drills/2026-12-03-ticket-triage) | IT/ops · sorting |
 | 2026-12-02 | [Uptime SLA Report](drills/2026-12-02-uptime-sla) | IT/ops · intervals |
 | 2026-11-30 | [Retry with Exponential Backoff](drills/2026-11-30-retry-with-backoff) | Async JS |
