@@ -9,6 +9,7 @@ One small JavaScript/Node.js drill every day — a real problem, a clean solutio
 
 | Date | Drill | Topic |
 |------|-------|-------|
+| 2026-12-05 | [Service Startup Order](drills/2026-12-05-service-startup-order) | Graphs · topological sort |
 | 2026-12-04 | [Bracket Checker](drills/2026-12-04-bracket-checker) | Stacks |
 | 2026-12-03 | [Ticket Triage](drills/2026-12-03-ticket-triage) | IT/ops · sorting |
 | 2026-12-02 | [Uptime SLA Report](drills/2026-12-02-uptime-sla) | IT/ops · intervals |
