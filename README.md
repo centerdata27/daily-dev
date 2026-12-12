@@ -9,6 +9,7 @@ One small JavaScript/Node.js drill every day — a real problem, a clean solutio
 
 | Date | Drill | Topic |
 |------|-------|-------|
+| 2026-12-11 | [CLI Argument Parser](drills/2026-12-11-cli-arg-parser) | Node.js · CLI parsing |
 | 2026-12-09 | [Bisect the First Bad Build](drills/2026-12-09-bisect-first-bad-build) | Sorting & searching · binary search |
 | 2026-12-09 | [Map with Concurrency Limit](drills/2026-12-09-map-with-concurrency-limit) | Async JS · concurrency |
 | 2026-12-08 | [Log Level Stream](drills/2026-12-08-log-level-stream) | Node.js · streams |
