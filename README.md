@@ -9,6 +9,7 @@ One small JavaScript/Node.js drill every day — a real problem, a clean solutio
 
 | Date | Drill | Topic |
 |------|-------|-------|
+| 2026-12-13 | [Disk Usage Tree](drills/2026-12-13-disk-usage-tree) | Trees · IT/ops |
 | 2026-12-13 | [Top Error Signatures](drills/2026-12-13-top-error-signatures) | Hash maps · strings |
 | 2026-12-12 | [Flatten Config](drills/2026-12-12-flatten-config) | Recursion |
 | 2026-12-12 | [Longest Healthy Stretch](drills/2026-12-12-longest-healthy-stretch) | Two pointers / sliding window |
