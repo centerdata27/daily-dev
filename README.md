@@ -9,6 +9,7 @@ One small JavaScript/Node.js drill every day — a real problem, a clean solutio
 
 | Date | Drill | Topic |
 |------|-------|-------|
+| 2026-12-14 | [Tiny HTTP Router](drills/2026-12-14-tiny-http-router) | Node.js · HTTP |
 | 2026-12-14 | [Config Validator](drills/2026-12-14-config-validator) | Data handling · validation |
 | 2026-12-13 | [Disk Usage Tree](drills/2026-12-13-disk-usage-tree) | Trees · IT/ops |
 | 2026-12-13 | [Top Error Signatures](drills/2026-12-13-top-error-signatures) | Hash maps · strings |
