@@ -9,6 +9,7 @@ One small JavaScript/Node.js drill every day — a real problem, a clean solutio
 
 | Date | Drill | Topic |
 |------|-------|-------|
+| 2026-12-19 | [Merge Sorted Logs](drills/2026-12-19-merge-sorted-logs) | Heaps · k-way merge |
 | 2026-12-18 | [Subnet Matcher](drills/2026-12-18-subnet-matcher) | IT/ops · networking |
 | 2026-12-14 | [Tiny HTTP Router](drills/2026-12-14-tiny-http-router) | Node.js · HTTP |
 | 2026-12-14 | [Config Validator](drills/2026-12-14-config-validator) | Data handling · validation |
