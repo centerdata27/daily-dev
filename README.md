@@ -9,6 +9,7 @@ One small JavaScript/Node.js drill every day — a real problem, a clean solutio
 
 | Date | Drill | Topic |
 |------|-------|-------|
+| 2026-12-20 | [Port Range Compressor](drills/2026-12-20-port-range-compressor) | Arrays & strings |
 | 2026-12-19 | [Circuit Breaker](drills/2026-12-19-circuit-breaker) | Async JS · state machines |
 | 2026-12-19 | [Merge Sorted Logs](drills/2026-12-19-merge-sorted-logs) | Heaps · k-way merge |
 | 2026-12-18 | [Subnet Matcher](drills/2026-12-18-subnet-matcher) | IT/ops · networking |
