@@ -9,6 +9,7 @@ One small JavaScript/Node.js drill every day — a real problem, a clean solutio
 
 | Date | Drill | Topic |
 |------|-------|-------|
+| 2026-12-21 | [Debounce](drills/2026-12-21-debounce) | Closures & utilities |
 | 2026-12-20 | [Mini Event Emitter](drills/2026-12-20-mini-event-emitter) | Node.js · events |
 | 2026-12-20 | [Port Range Compressor](drills/2026-12-20-port-range-compressor) | Arrays & strings |
 | 2026-12-19 | [Circuit Breaker](drills/2026-12-19-circuit-breaker) | Async JS · state machines |
