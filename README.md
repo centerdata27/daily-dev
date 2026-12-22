@@ -9,6 +9,7 @@ One small JavaScript/Node.js drill every day — a real problem, a clean solutio
 
 | Date | Drill | Topic |
 |------|-------|-------|
+| 2026-12-22 | [Fewest Network Hops](drills/2026-12-22-fewest-network-hops) | Graphs · BFS · IT/ops |
 | 2026-12-21 | [LRU Cache](drills/2026-12-21-lru-cache) | Hash maps · cache design |
 | 2026-12-21 | [Debounce](drills/2026-12-21-debounce) | Closures & utilities |
 | 2026-12-20 | [Mini Event Emitter](drills/2026-12-20-mini-event-emitter) | Node.js · events |
