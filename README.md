@@ -10,6 +10,7 @@ and a note on why it matters. Before that, I did daily JavaScript/Node.js drills
 
 | Date | Lesson | Topic |
 |------|--------|-------|
+| 2026-12-23 | [002 · Variables & Data Types](python/002-variables-and-types) | Variables & data types |
 | 2026-12-23 | [001 · Intro to Python](python/001-intro-to-python) | Python basics |
 
 ## JavaScript drills (newest first)
