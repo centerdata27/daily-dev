@@ -1,11 +1,18 @@
 # daily-dev
 
-One small JavaScript/Node.js drill every day — a real problem, a clean solution, tests, and a short note on why it matters.
+A little code every day. I'm learning **Python** now: each day adds a short lesson with working code, tests,
+and a note on why it matters. Before that, I did daily JavaScript/Node.js drills (still below).
 
-- **Stack:** modern JavaScript (ES modules), Node.js built-in test runner — no dependencies
-- **Run all tests:** `npm test`
+- **Python:** standard library only, tests use `unittest`. Run all: `python3 python/run_tests.py`
+- **JavaScript:** ES modules, Node.js built-in test runner, no dependencies. Run all: `npm test`
 
-## Drills (newest first)
+## Python lessons (newest first)
+
+| Date | Lesson | Topic |
+|------|--------|-------|
+| 2026-12-23 | [001 · Intro to Python](python/001-intro-to-python) | Python basics |
+
+## JavaScript drills (newest first)
 
 | Date | Drill | Topic |
 |------|-------|-------|
