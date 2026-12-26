@@ -10,6 +10,7 @@ and a note on why it matters. Before that, I did daily JavaScript/Node.js drills
 
 | Date | Lesson | Topic |
 |------|--------|-------|
+| 2026-12-25 | [006 · while loops](python/006-while-loops) | while loops |
 | 2026-12-25 | [005 · Booleans & if/elif/else](python/005-booleans-and-if) | Booleans & if/elif/else |
 | 2026-12-24 | [004 · Numbers & Math Operators](python/004-numbers-and-math) | Numbers & math operators |
 | 2026-12-24 | [003 · Strings & f-strings](python/003-strings-and-f-strings) | Strings & f-strings |
