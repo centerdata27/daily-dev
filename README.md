@@ -10,6 +10,7 @@ and a note on why it matters. Before that, I did daily JavaScript/Node.js drills
 
 | Date | Lesson | Topic |
 |------|--------|-------|
+| 2026-12-28 | [012 · Functions](python/012-functions) | Functions (parameters, defaults, return) |
 | 2026-12-28 | [011 · Sets](python/011-sets) | Sets |
 | 2026-12-27 | [010 · Dictionaries](python/010-dictionaries) | Dictionaries |
 | 2026-12-27 | [009 · Tuples & unpacking](python/009-tuples-and-unpacking) | Tuples & unpacking |
