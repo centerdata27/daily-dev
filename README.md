@@ -10,6 +10,7 @@ and a note on why it matters. Before that, I did daily JavaScript/Node.js drills
 
 | Date | Lesson | Topic |
 |------|--------|-------|
+| 2026-12-29 | [014 · String methods](python/014-string-methods) | String methods |
 | 2026-12-29 | [013 · Scope & None](python/013-scope-and-none) | Scope & None |
 | 2026-12-28 | [012 · Functions](python/012-functions) | Functions (parameters, defaults, return) |
 | 2026-12-28 | [011 · Sets](python/011-sets) | Sets |
