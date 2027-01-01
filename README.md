@@ -10,6 +10,7 @@ and a note on why it matters. Before that, I did daily JavaScript/Node.js drills
 
 | Date | Lesson | Topic |
 |------|--------|-------|
+| 2026-12-31 | [018 · Modules & imports](python/018-modules-and-imports) | Modules & imports |
 | 2026-12-31 | [017 · Reading & writing files](python/017-reading-and-writing-files) | Reading & writing files |
 | 2026-12-30 | [016 · Errors & try/except](python/016-errors-and-try-except) | Errors & try/except |
 | 2026-12-30 | [015 · List comprehensions](python/015-list-comprehensions) | List comprehensions |
