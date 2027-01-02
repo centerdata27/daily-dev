@@ -10,6 +10,7 @@ and a note on why it matters. Before that, I did daily JavaScript/Node.js drills
 
 | Date | Lesson | Topic |
 |------|--------|-------|
+| 2027-01-01 | [020 · \*args & \*\*kwargs](python/020-args-and-kwargs) | \*args & \*\*kwargs |
 | 2027-01-01 | [019 · Sorting with key= and lambda](python/019-sorting-with-key-and-lambda) | Sorting with key= and lambda |
 | 2026-12-31 | [018 · Modules & imports](python/018-modules-and-imports) | Modules & imports |
 | 2026-12-31 | [017 · Reading & writing files](python/017-reading-and-writing-files) | Reading & writing files |
